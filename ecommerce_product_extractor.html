@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SkillCraft Technology | E-Commerce Product Scraper & Extractor</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4f8 0%, #e6ecf2 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 1.5rem;
+            color: #1a2e3f;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 1.8rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(26, 46, 63, 0.12);
+            backdrop-filter: blur(4px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #2c6a5e;
+            margin-bottom: 0.8rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #1f4e6e, #2b7a62);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .sub {
+            color: #5a7b97;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        /* controls panel */
+        .control-panel {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-box {
+            flex: 2;
+            min-width: 200px;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 2rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn {
+            background: linear-gradient(100deg, #2b7a62, #1e5e47);
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            background: #c25d3a;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #2b7a62;
+            color: #2b7a62;
+        }
+
+        .order-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        select {
+            padding: 0.6rem 1rem;
+            border-radius: 2rem;
+            border: 1.5px solid #e2e8f0;
+            background: white;
+        }
+
+        /* stats */
+        .stats-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 0.7rem 1.2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        /* product table */
+        .table-container {
+            background: white;
+            border-radius: 1.5rem;
+            overflow-x: auto;
+            box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: #f0f4f9;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            color: #2c5a78;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid #eef2f8;
+            vertical-align: middle;
+        }
+
+        .product-image {
+            width: 50px;
+            height: 50px;
+            background: #f0f4f9;
+            border-radius: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .rating {
+            color: #f59e0b;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0.3rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .delete-btn {
+            color: #c25d3a;
+        }
+        .delete-btn:hover {
+            background: #ffe0d6;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            color: #7e9bb5;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .control-panel { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <div class="badge">
+            <i class="fas fa-spider"></i> SkillCraft Technology · Web Scraper Suite
+        </div>
+        <h1>🛒 E-Commerce Product Extractor</h1>
+        <div class="sub">Extract product names, prices, ratings — search, delete, order & export to CSV</div>
+    </div>
+
+    <!-- Control Panel -->
+    <div class="control-panel">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search by product name, brand..." autocomplete="off">
+            <button id="searchBtn" class="btn"><i class="fas fa-search"></i> Search</button>
+            <button id="resetSearchBtn" class="btn-outline" style="background:transparent;"><i class="fas fa-times"></i> Reset</button>
+        </div>
+        <div class="order-group">
+            <span style="font-size:0.75rem;">Sort by:</span>
+            <select id="orderSelect">
+                <option value="default">Default (ID)</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="rating_desc">Rating: High to Low</option>
+                <option value="name_asc">Name: A to Z</option>
+            </select>
+            <button id="applyOrderBtn" class="btn-outline" style="padding:0.5rem 1rem;"><i class="fas fa-sort"></i> Apply</button>
+        </div>
+        <div>
+            <button id="exportCsvBtn" class="btn-secondary"><i class="fas fa-file-csv"></i> Export CSV</button>
+            <button id="deleteAllBtn" class="btn-outline" style="border-color:#c25d3a; color:#c25d3a;"><i class="fas fa-trash-alt"></i> Delete All</button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-card"><i class="fas fa-box"></i> <strong id="totalCount">0</strong> Products</div>
+        <div class="stat-card"><i class="fas fa-dollar-sign"></i> Avg Price: <strong id="avgPrice">$0</strong></div>
+        <div class="stat-card"><i class="fas fa-star"></i> Avg Rating: <strong id="avgRating">0.0</strong> ★</div>
+        <div class="stat-card"><i class="fas fa-database"></i> Source: Simulated E‑commerce API</div>
+    </div>
+
+    <!-- Products Table -->
+    <div class="table-container">
+        <table id="productTable">
+            <thead>
+                <tr><th>Image</th><th>Product Name</th><th>Price</th><th>Rating</th><th>Category</th><th style="width:100px;">Actions</th></tr>
+            </thead>
+            <tbody id="productTableBody">
+                <tr><td colspan="6" style="text-align:center; padding:2rem;">Loading product data...</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <footer>
+        <i class="fas fa-chart-line"></i> Extracted from simulated e-commerce dataset | Click delete to remove rows | Export CSV for analysis
+    </footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // PRODUCT EXTRACTION SIMULATION (E-COMMERCE DATA)
+    // Realistic product dataset: names, prices, ratings, categories
+    // Features: search, delete rows, order/sort, export CSV, delete all
+    // --------------------------------------------------------------
+    
+    let products = [
+        { id: 1, name: "UltraBoost Running Shoes", price: 129.99, rating: 4.7, category: "Footwear", image: "👟" },
+        { id: 2, name: "Wireless Noise Cancelling Headphones", price: 199.99, rating: 4.9, category: "Electronics", image: "🎧" },
+        { id: 3, name: "Smart Watch Pro", price: 249.99, rating: 4.6, category: "Wearables", image: "⌚" },
+        { id: 4, name: "Organic Cotton T-Shirt", price: 24.99, rating: 4.3, category: "Clothing", image: "👕" },
+        { id: 5, name: "Gaming Mechanical Keyboard", price: 89.99, rating: 4.8, category: "Electronics", image: "⌨️" },
+        { id: 6, name: "Yoga Mat Non-Slip", price: 39.99, rating: 4.5, category: "Fitness", image: "🧘" },
+        { id: 7, name: "Stainless Steel Water Bottle", price: 19.99, rating: 4.4, category: "Accessories", image: "💧" },
+        { id: 8, name: "4K Action Camera", price: 299.99, rating: 4.7, category: "Cameras", image: "📷" },
+        { id: 9, name: "Leather Backpack", price: 79.99, rating: 4.6, category: "Bags", image: "🎒" },
+        { id: 10, name: "Wireless Mouse RGB", price: 34.99, rating: 4.5, category: "Electronics", image: "🖱️" },
+        { id: 11, name: "Portable Power Bank 20000mAh", price: 49.99, rating: 4.7, category: "Electronics", image: "🔋" },
+        { id: 12, name: "Desk Lamp with USB", price: 45.99, rating: 4.3, category: "Home", image: "💡" },
+        { id: 13, name: "Running Shorts", price: 29.99, rating: 4.2, category: "Clothing", image: "🏃" },
+        { id: 14, name: "Smartphone Tripod", price: 22.99, rating: 4.4, category: "Accessories", image: "📱" },
+        { id: 15, name: "Espresso Coffee Maker", price: 159.99, rating: 4.8, category: "Home", image: "☕" },
+        { id: 16, name: "Fitness Tracker Band", price: 69.99, rating: 4.5, category: "Wearables", image: "📟" },
+        { id: 17, name: "Sunglasses Polarized", price: 89.99, rating: 4.6, category: "Accessories", image: "🕶️" },
+        { id: 18, name: "Wireless Earbuds", price: 79.99, rating: 4.7, category: "Electronics", image: "🎵" },
+        { id: 19, name: "Hiking Backpack 40L", price: 119.99, rating: 4.8, category: "Bags", image: "🎒" },
+        { id: 20, name: "LED Strip Lights", price: 27.99, rating: 4.4, category: "Home", image: "✨" }
+    ];
+    
+    // State for search and order
+    let currentSearchTerm = '';
+    let currentOrder = 'default';   // default, price_asc, price_desc, rating_desc, name_asc
+    let filteredProducts = [...products];
+    
+    // DOM elements
+    const tbody = document.getElementById('productTableBody');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const resetSearchBtn = document.getElementById('resetSearchBtn');
+    const orderSelect = document.getElementById('orderSelect');
+    const applyOrderBtn = document.getElementById('applyOrderBtn');
+    const exportBtn = document.getElementById('exportCsvBtn');
+    const deleteAllBtn = document.getElementById('deleteAllBtn');
+    const totalCountSpan = document.getElementById('totalCount');
+    const avgPriceSpan = document.getElementById('avgPrice');
+    const avgRatingSpan = document.getElementById('avgRating');
+    
+    // Helper: apply search + order
+    function applyFiltersAndOrder() {
+        // 1. Filter by search term (case-insensitive, name or category)
+        let filtered = products;
+        if (currentSearchTerm.trim() !== '') {
+            const term = currentSearchTerm.toLowerCase();
+            filtered = products.filter(p => 
+                p.name.toLowerCase().includes(term) || 
+                p.category.toLowerCase().includes(term)
+            );
+        }
+        
+        // 2. Apply ordering
+        if (currentOrder === 'price_asc') {
+            filtered.sort((a, b) => a.price - b.price);
+        } else if (currentOrder === 'price_desc') {
+            filtered.sort((a, b) => b.price - a.price);
+        } else if (currentOrder === 'rating_desc') {
+            filtered.sort((a, b) => b.rating - a.rating);
+        } else if (currentOrder === 'name_asc') {
+            filtered.sort((a, b) => a.name.localeCompare(b.name));
+        } else {
+            // default: keep original order by id
+            filtered.sort((a, b) => a.id - b.id);
+        }
+        
+        filteredProducts = filtered;
+        renderTable();
+        updateStats();
+    }
+    
+    function renderTable() {
+        if (filteredProducts.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:2rem;">📭 No products found. Try resetting search or add new items.</td></tr>';
+            return;
+        }
+        
+        let html = '';
+        filteredProducts.forEach(product => {
+            // rating stars (visual)
+            const fullStars = Math.floor(product.rating);
+            const halfStar = (product.rating % 1) >= 0.5;
+            let starHtml = '';
+            for (let i = 0; i < fullStars; i++) starHtml += '<i class="fas fa-star"></i>';
+            if (halfStar) starHtml += '<i class="fas fa-star-half-alt"></i>';
+            const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+            for (let i = 0; i < emptyStars; i++) starHtml += '<i class="far fa-star"></i>';
+            
+            html += `
+                <tr data-product-id="${product.id}">
+                    <td><div class="product-image">${product.image}</div></td>
+                    <td><strong>${escapeHtml(product.name)}</strong><br><span style="font-size:0.7rem; color:#6c8faa;">${product.category}</span></td>
+                    <td><span style="font-weight:700;">$${product.price.toFixed(2)}</span></td>
+                    <td class="rating">${starHtml} <span style="color:#4a627a;">(${product.rating})</span></td>
+                    <td>${product.category}</td>
+                    <td class="action-buttons">
+                        <button class="icon-btn delete-btn" data-id="${product.id}" title="Delete Product"><i class="fas fa-trash-alt"></i></button>
+                    </td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+        
+        // Attach delete event listeners
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                deleteProductById(id);
+            });
+        });
+    }
+    
+    function deleteProductById(id) {
+        // remove from master products array
+        const index = products.findIndex(p => p.id === id);
+        if (index !== -1) {
+            products.splice(index, 1);
+        }
+        // reapply filters & ordering
+        applyFiltersAndOrder();
+    }
+    
+    function deleteAllProducts() {
+        if (confirm('⚠️ Delete ALL products? This action cannot be undone.')) {
+            products = [];
+            applyFiltersAndOrder();
+        }
+    }
+    
+    function updateStats() {
+        totalCountSpan.innerText = filteredProducts.length;
+        if (filteredProducts.length === 0) {
+            avgPriceSpan.innerText = '$0';
+            avgRatingSpan.innerText = '0.0';
+            return;
+        }
+        const sumPrice = filteredProducts.reduce((sum, p) => sum + p.price, 0);
+        const avgPriceVal = sumPrice / filteredProducts.length;
+        const sumRating = filteredProducts.reduce((sum, p) => sum + p.rating, 0);
+        const avgRatingVal = sumRating / filteredProducts.length;
+        avgPriceSpan.innerText = `$${avgPriceVal.toFixed(2)}`;
+        avgRatingSpan.innerText = avgRatingVal.toFixed(1);
+    }
+    
+    function exportToCSV() {
+        if (filteredProducts.length === 0) {
+            alert('No products to export. Add products or reset filters.');
+            return;
+        }
+        // headers: ID, Name, Price, Rating, Category
+        const headers = ['ID', 'Product Name', 'Price (USD)', 'Rating', 'Category'];
+        const rows = filteredProducts.map(p => [
+            p.id,
+            `"${p.name.replace(/"/g, '""')}"`,
+            p.price,
+            p.rating,
+            p.category
+        ]);
+        const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
+        const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute('download', 'products_export.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+    
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // Event handlers
+    searchBtn.addEventListener('click', () => {
+        currentSearchTerm = searchInput.value;
+        applyFiltersAndOrder();
+    });
+    
+    resetSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        currentSearchTerm = '';
+        applyFiltersAndOrder();
+    });
+    
+    applyOrderBtn.addEventListener('click', () => {
+        currentOrder = orderSelect.value;
+        applyFiltersAndOrder();
+    });
+    
+    exportBtn.addEventListener('click', exportToCSV);
+    deleteAllBtn.addEventListener('click', deleteAllProducts);
+    
+    // optional: press Enter in search input
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            currentSearchTerm = searchInput.value;
+            applyFiltersAndOrder();
+        }
+    });
+    
+    // initial render
+    applyFiltersAndOrder();
+    
+    // Add new product (bonus feature) via hidden but provides ability to add custom product if needed
+    // Add a small "Add Sample Product" button? But not required, but nice for demo
+    const addPanel = document.createElement('div');
+    addPanel.style.marginTop = '1rem';
+    addPanel.style.display = 'flex';
+    addPanel.style.gap = '0.5rem';
+    addPanel.style.justifyContent = 'flex-end';
+    addPanel.innerHTML = `
+        <input type="text" id="newProductName" placeholder="New product name" style="padding:0.4rem 1rem; border-radius:2rem; border:1px solid #cbdde6;">
+        <input type="number" id="newProductPrice" placeholder="Price" step="0.01" style="width:100px; padding:0.4rem; border-radius:2rem;">
+        <button id="addProductBtn" class="btn-outline" style="padding:0.4rem 1rem;"><i class="fas fa-plus"></i> Add Product</button>
+    `;
+    document.querySelector('.control-panel').after(addPanel);
+    
+    document.getElementById('addProductBtn')?.addEventListener('click', () => {
+        const nameInput = document.getElementById('newProductName');
+        const priceInput = document.getElementById('newProductPrice');
+        const name = nameInput.value.trim();
+        const price = parseFloat(priceInput.value);
+        if (!name || isNaN(price) || price <= 0) {
+            alert('Enter valid product name and price (>0)');
+            return;
+        }
+        const newId = Date.now();
+        const newProduct = {
+            id: newId,
+            name: name,
+            price: price,
+            rating: (Math.random() * 1.5 + 3.5).toFixed(1), // random rating 3.5-5.0
+            category: "Custom",
+            image: "📦"
+        };
+        products.push(newProduct);
+        applyFiltersAndOrder();
+        nameInput.value = '';
+        priceInput.value = '';
+        alert(`Added "${name}" with price $${price}`);
+    });
+    
+    // additional option: individual delete is already present; and order, search
+    // Provide filename as requested
+    console.log('E-commerce Product Extractor ready');
+</script>
+</body>
+</html>

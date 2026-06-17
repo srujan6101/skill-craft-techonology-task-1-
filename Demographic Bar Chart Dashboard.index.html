@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SkillCraft Technology | Dynamic Demographic Dashboard</title>
+    <!-- Google Fonts + Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e6edf4 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 2rem 1.5rem;
+            color: #0a2b3e;
+        }
+
+        .dashboard-container {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .header-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .tech-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(10, 43, 62, 0.08);
+            backdrop-filter: blur(4px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: #1f6392;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #1f5e7e, #2b8b6e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .sub {
+            color: #527a9b;
+            margin-top: 0.5rem;
+            font-weight: 400;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: inline-block;
+            padding-bottom: 0.3rem;
+        }
+
+        /* update panel */
+        .control-panel {
+            background: white;
+            border-radius: 1.8rem;
+            padding: 1.2rem 1.8rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 12px 28px -10px rgba(0, 32, 64, 0.12);
+            border: 1px solid rgba(43, 122, 98, 0.2);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            color: #1d4e6e;
+        }
+
+        .date-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            align-items: center;
+            background: #f8fafc;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+        }
+
+        .date-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .date-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #2c697e;
+        }
+
+        input[type="date"] {
+            border: 1px solid #cbdde6;
+            border-radius: 1.2rem;
+            padding: 0.45rem 0.9rem;
+            font-family: 'Inter', monospace;
+            font-size: 0.8rem;
+            background: white;
+            transition: all 0.2s;
+        }
+
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #2b8b6e;
+            box-shadow: 0 0 0 2px rgba(43, 139, 110, 0.2);
+        }
+
+        .update-btn {
+            background: linear-gradient(100deg, #236b55, #2b8b6e);
+            border: none;
+            padding: 0.6rem 1.6rem;
+            border-radius: 2.2rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .update-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(100deg, #1d5e4a, #247a60);
+            box-shadow: 0 6px 14px rgba(33, 107, 83, 0.3);
+        }
+
+        .reset-btn {
+            background: #eef2f7;
+            color: #2c5a6e;
+            box-shadow: none;
+        }
+
+        .reset-btn:hover {
+            background: #e2e9f1;
+            transform: translateY(-1px);
+        }
+
+        /* charts grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 1.8rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+            transition: all 0.25s;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,240,0.7);
+        }
+
+        .card-header {
+            padding: 1.2rem 1.6rem 0.5rem 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid #ecf3f9;
+        }
+
+        .card-header i {
+            font-size: 1.5rem;
+            background: #e2f0eb;
+            padding: 10px;
+            border-radius: 1.2rem;
+            color: #236b55;
+        }
+
+        .card-header h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1c4054;
+        }
+
+        .chart-wrapper {
+            padding: 1.2rem 1rem 0.8rem 1rem;
+        }
+
+        canvas {
+            max-height: 300px;
+            width: 100%;
+        }
+
+        .insight-footer {
+            background: #fbfdfe;
+            padding: 0.9rem 1.6rem 1.2rem;
+            border-top: 1px solid #e9f0f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-chip {
+            background: white;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #265b73;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+
+        /* data table */
+        .data-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.6rem;
+            margin-top: 0.5rem;
+            border: 1px solid rgba(53, 122, 98, 0.2);
+        }
+
+        .flex-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .info-item {
+            background: #f8fbfe;
+            border-radius: 1.2rem;
+            padding: 0.6rem 1.3rem;
+        }
+
+        .info-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #5786a3;
+        }
+
+        .info-number {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #1b6b53;
+            line-height: 1.2;
+        }
+
+        @media (max-width: 780px) {
+            body { padding: 1rem; }
+            .charts-grid { gap: 1.2rem; }
+            .control-panel { flex-direction: column; align-items: stretch; }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #708ba8;
+        }
+        .live-badge {
+            background: #eef3fc;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="header-section">
+        <div class="tech-badge">
+            <i class="fas fa-chart-column"></i> SkillCraft Technology · Live Data Studio
+        </div>
+        <h1>Dynamic Demographics · Age & Gender</h1>
+        <div class="sub">Interactive bar charts — update dataset by date range & regenerate insights</div>
+    </div>
+
+    <!-- DATE UPDATE PANEL: SIMULATING DATA REFRESH BASED ON DATE RANGE -->
+    <div class="control-panel">
+        <div class="panel-title">
+            <i class="fas fa-calendar-alt" style="color: #2b8b6e;"></i> 
+            <span><strong>Data versioning</strong> — adjust date range to simulate population updates</span>
+        </div>
+        <div class="date-controls">
+            <div class="date-group">
+                <label><i class="far fa-calendar-check"></i> From</label>
+                <input type="date" id="startDate" value="2024-01-01">
+            </div>
+            <div class="date-group">
+                <label><i class="far fa-calendar-check"></i> To</label>
+                <input type="date" id="endDate" value="2025-03-15">
+            </div>
+            <button class="update-btn" id="updateDataBtn"><i class="fas fa-chart-line"></i> Update Dashboard</button>
+            <button class="update-btn reset-btn" id="resetDefaultBtn"><i class="fas fa-undo-alt"></i> Reset to Default</button>
+        </div>
+        <div class="live-badge"><i class="fas fa-sync-alt"></i> Charts refresh in real time</div>
+    </div>
+
+    <div class="charts-grid">
+        <!-- AGE HISTOGRAM -->
+        <div class="chart-card">
+            <div class="card-header">
+                <i class="fas fa-chart-histogram"></i>
+                <div>
+                    <h2>Age Distribution <span style="font-size: 0.8rem; font-weight: 500;">(histogram)</span></h2>
+                    <p style="font-size: 0.7rem; color:#6688a3;">Frequency per age group</p>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="ageCanvas" width="500" height="280" style="max-height: 280px;"></canvas>
+            </div>
+            <div class="insight-footer">
+                <div class="stat-chip"><i class="fas fa-chart-simple"></i> Peak: <strong id="peakAgeSpan">—</strong></div>
+                <div class="stat-chip"><i class="fas fa-people-group"></i> Total samples: <strong id="totalSpanAge">0</strong></div>
+            </div>
+        </div>
+
+        <!-- GENDER BAR CHART -->
+        <div class="chart-card">
+            <div class="card-header">
+                <i class="fas fa-venus-mars"></i>
+                <div>
+                    <h2>Gender Breakdown</h2>
+                    <p style="font-size: 0.7rem; color:#6688a3;">categorical counts & proportions</p>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="genderCanvas" width="500" height="280" style="max-height: 280px;"></canvas>
+            </div>
+            <div class="insight-footer">
+                <div class="stat-chip"><i class="fas fa-female"></i> Female: <strong id="femalePercSpan">0%</strong></div>
+                <div class="stat-chip"><i class="fas fa-male"></i> Male: <strong id="malePercSpan">0%</strong></div>
+                <div class="stat-chip"><i class="fas fa-genderless"></i> Non-binary: <strong id="nbPercSpan">0%</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- dynamic summary metrics (updates with dataset) -->
+    <div class="data-card">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
+            <i class="fas fa-database" style="color: #2b8b6e;"></i> 
+            <span style="font-weight: 700;">Current Dataset Snapshot <span id="datasetRangeLabel">(Jan 2024 - Mar 2025)</span></span>
+        </div>
+        <div class="flex-stats">
+            <div class="info-item"><div class="info-label"><i class="fas fa-users"></i> Population</div><div class="info-number" id="totalPopMetric">0</div></div>
+            <div class="info-item"><div class="info-label"><i class="fas fa-chart-line"></i> Median Age</div><div class="info-number" id="medianAgeMetric">—</div></div>
+            <div class="info-item"><div class="info-label"><i class="fas fa-arrow-right-arrow-left"></i> Age Range</div><div class="info-number" id="ageRangeMetric">—</div></div>
+            <div class="info-item"><div class="info-label"><i class="fas fa-venus-mars"></i> M:F Ratio</div><div class="info-number" id="ratioMetric">—</div></div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-chart-bar"></i> Adjust date range to regenerate realistic synthetic demographic data | Age groups & gender distribution update dynamically.
+    </footer>
+</div>
+
+<script>
+    // ----- GLOBALS -----
+    let ageChart, genderChart;
+
+    // Age bins definition
+    const AGE_BINS = ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"];
+    
+    // Function to generate dataset based on a seed from date range (consistent, dynamic)
+    // but we want different distributions based on "date" to show variability.
+    // We'll generate synthetic but realistic data: total samples ~ between 380 and 720 depending on "trend"
+    // and also age skew (younger vs older based on start/end)
+    function generateDemographicData(startDateStr, endDateStr) {
+        // parse dates to influence distribution
+        const start = new Date(startDateStr);
+        const end = new Date(endDateStr);
+        const diffMonths = Math.max(1, (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()));
+        // base total: between 420 and 760 persons, influenced by date span length
+        let totalBase = Math.min(820, Math.max(380, Math.floor(420 + diffMonths * 5.5)));
+        // add some randomness based on hash of date strings to keep consistency across same dates
+        let seed = 0;
+        for(let i=0; i<startDateStr.length; i++) seed += startDateStr.charCodeAt(i);
+        for(let i=0; i<endDateStr.length; i++) seed += endDateStr.charCodeAt(i);
+        const rng = (max) => Math.floor((Math.sin(seed++) * 10000) % max);
+        let total = totalBase + (rng(70) - 35);
+        total = Math.max(320, Math.min(880, total));
+        
+        // age distribution weights based on "date theme": if start is earlier (like 2022) vs 2024, slight shift
+        let youngBias = 1.0;
+        let oldBias = 1.0;
+        if(start.getFullYear() <= 2023) youngBias = 0.9;  // slightly older population
+        else youngBias = 1.1;
+        if(end.getFullYear() >= 2025) oldBias = 1.05;
+        
+        const weights = {
+            "18-24": 0.22 * youngBias,
+            "25-34": 0.28,
+            "35-44": 0.22,
+            "45-54": 0.14,
+            "55-64": 0.09 * oldBias,
+            "65+": 0.05 * oldBias
+        };
+        // normalize weights
+        let sumW = Object.values(weights).reduce((a,b)=>a+b,0);
+        for(let k in weights) weights[k] /= sumW;
+        
+        // generate ages list
+        const ages = [];
+        const genderList = [];
+        
+        for(let i=0; i<total; i++) {
+            // pick age bin from weights
+            let r = Math.random();
+            let cum = 0;
+            let selectedBin = AGE_BINS[0];
+            for(let bin of AGE_BINS) {
+                cum += weights[bin];
+                if(r <= cum) { selectedBin = bin; break; }
+            }
+            // generate concrete age within bin
+            let age = 0;
+            if(selectedBin === "18-24") age = 18 + Math.floor(Math.random() * 7);
+            else if(selectedBin === "25-34") age = 25 + Math.floor(Math.random() * 10);
+            else if(selectedBin === "35-44") age = 35 + Math.floor(Math.random() * 10);
+            else if(selectedBin === "45-54") age = 45 + Math.floor(Math.random() * 10);
+            else if(selectedBin === "55-64") age = 55 + Math.floor(Math.random() * 10);
+            else age = 65 + Math.floor(Math.random() * 16);
+            ages.push(age);
+            
+            // gender distribution: slightly dynamic based on date influence (just variety)
+            let femaleProb = 0.48 + (Math.sin(seed++) * 0.03);
+            femaleProb = Math.min(0.52, Math.max(0.44, femaleProb));
+            let maleProb = 0.48 - (Math.sin(seed+11) * 0.02);
+            maleProb = Math.min(0.51, Math.max(0.44, maleProb));
+            let nbProb = 1 - femaleProb - maleProb;
+            let g = Math.random();
+            if(g < femaleProb) genderList.push("Female");
+            else if(g < femaleProb + maleProb) genderList.push("Male");
+            else genderList.push("Non-binary");
+        }
+        return { ages, genderList, total };
+    }
+    
+    // update dashboard with fresh data
+    function updateDashboard(startDateVal, endDateVal) {
+        const { ages, genderList, total } = generateDemographicData(startDateVal, endDateVal);
+        
+        // age histogram counts
+        const ageCounts = new Array(AGE_BINS.length).fill(0);
+        ages.forEach(age => {
+            let binIdx = -1;
+            if(age>=18 && age<=24) binIdx = 0;
+            else if(age>=25 && age<=34) binIdx = 1;
+            else if(age>=35 && age<=44) binIdx = 2;
+            else if(age>=45 && age<=54) binIdx = 3;
+            else if(age>=55 && age<=64) binIdx = 4;
+            else if(age>=65) binIdx = 5;
+            if(binIdx !== -1) ageCounts[binIdx]++;
+        });
+        
+        const peakIdx = ageCounts.reduce((iMax, x, i, arr) => x > arr[iMax] ? i : iMax, 0);
+        document.getElementById("peakAgeSpan").innerText = AGE_BINS[peakIdx];
+        document.getElementById("totalSpanAge").innerText = total;
+        
+        // gender data
+        let femaleCount = genderList.filter(g => g === "Female").length;
+        let maleCount = genderList.filter(g => g === "Male").length;
+        let nbCount = genderList.filter(g => g === "Non-binary").length;
+        const femalePerc = (femaleCount/total*100).toFixed(1);
+        const malePerc = (maleCount/total*100).toFixed(1);
+        const nbPerc = (nbCount/total*100).toFixed(1);
+        document.getElementById("femalePercSpan").innerHTML = `${femalePerc}%`;
+        document.getElementById("malePercSpan").innerHTML = `${malePerc}%`;
+        document.getElementById("nbPercSpan").innerHTML = `${nbPerc}%`;
+        
+        // median age & metrics
+        const sortedAges = [...ages].sort((a,b)=>a-b);
+        let median;
+        if(sortedAges.length%2===0) median = Math.floor((sortedAges[sortedAges.length/2-1] + sortedAges[sortedAges.length/2])/2);
+        else median = sortedAges[Math.floor(sortedAges.length/2)];
+        const minAge = Math.min(...ages);
+        const maxAge = Math.max(...ages);
+        const ratio = (maleCount/femaleCount).toFixed(2);
+        document.getElementById("totalPopMetric").innerText = total;
+        document.getElementById("medianAgeMetric").innerText = median;
+        document.getElementById("ageRangeMetric").innerText = `${minAge}–${maxAge}`;
+        document.getElementById("ratioMetric").innerHTML = `${ratio}:1`;
+        
+        const startObj = new Date(startDateVal);
+        const endObj = new Date(endDateVal);
+        const rangeText = `${startObj.toLocaleDateString('en-US',{year:'numeric',month:'short'})} - ${endObj.toLocaleDateString('en-US',{year:'numeric',month:'short'})}`;
+        document.getElementById("datasetRangeLabel").innerHTML = `(${rangeText})`;
+        
+        // Update charts
+        if(ageChart) ageChart.destroy();
+        if(genderChart) genderChart.destroy();
+        
+        const ageCtx = document.getElementById('ageCanvas').getContext('2d');
+        const grad = ageCtx.createLinearGradient(0,0,0,280);
+        grad.addColorStop(0, '#48A9A6');
+        grad.addColorStop(1, '#2C7A6E');
+        ageChart = new Chart(ageCtx, {
+            type: 'bar',
+            data: { labels: AGE_BINS, datasets: [{ label: 'Population Frequency', data: ageCounts, backgroundColor: grad, borderRadius: 10, borderSkipped: false, barPercentage: 0.75 }] },
+            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: (ctx) => `${ctx.raw} individuals` } } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'Count' }, ticks: { precision:0 } }, x: { title: { display: true, text: 'Age Groups' } } } }
+        });
+        
+        const genderCtx = document.getElementById('genderCanvas').getContext('2d');
+        genderChart = new Chart(genderCtx, {
+            type: 'bar',
+            data: { labels: ['Female', 'Male', 'Non-binary'], datasets: [{ label: 'Count', data: [femaleCount, maleCount, nbCount], backgroundColor: ['#e6896e', '#529f9b', '#be9e7a'], borderRadius: 12, barPercentage: 0.7 }] },
+            options: { responsive: true, plugins: { tooltip: { callbacks: { label: (ctx) => `${ctx.raw} (${((ctx.raw/total)*100).toFixed(1)}%)` } } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'Number of persons' }, ticks: { precision:0 } } } }
+        });
+    }
+    
+    // default dates
+    const defaultStart = "2024-01-01";
+    const defaultEnd = "2025-03-15";
+    
+    function loadFromInputs() {
+        let start = document.getElementById('startDate').value;
+        let end = document.getElementById('endDate').value;
+        if(!start) start = defaultStart;
+        if(!end) end = defaultEnd;
+        if(new Date(start) > new Date(end)) {
+            alert("Start date must be before end date. Swapping.");
+            [start, end] = [end, start];
+            document.getElementById('startDate').value = start;
+            document.getElementById('endDate').value = end;
+        }
+        updateDashboard(start, end);
+    }
+    
+    function resetDefault() {
+        document.getElementById('startDate').value = defaultStart;
+        document.getElementById('endDate').value = defaultEnd;
+        updateDashboard(defaultStart, defaultEnd);
+    }
+    
+    document.getElementById('updateDataBtn').addEventListener('click', loadFromInputs);
+    document.getElementById('resetDefaultBtn').addEventListener('click', resetDefault);
+    
+    // initial load
+    updateDashboard(defaultStart, defaultEnd);
+</script>
+</body>
+</html>

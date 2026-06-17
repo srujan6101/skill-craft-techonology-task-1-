@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Sudoku Solver</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+      overflow:hidden;
+      color:white;
+      position:relative;
+      padding:30px;
+    }
+
+    /* Decorative Background */
+    body::before,
+    body::after{
+      content:'';
+      position:absolute;
+      border-radius:50%;
+      filter:blur(80px);
+      opacity:0.4;
+    }
+
+    body::before{
+      width:250px;
+      height:250px;
+      background:#00f5d4;
+      top:-70px;
+      left:-70px;
+    }
+
+    body::after{
+      width:250px;
+      height:250px;
+      background:#4361ee;
+      bottom:-70px;
+      right:-70px;
+    }
+
+    .container{
+      width:1200px;
+      max-width:100%;
+      background:rgba(255,255,255,0.08);
+      border:2px solid rgba(255,255,255,0.15);
+      backdrop-filter:blur(15px);
+      border-radius:30px;
+      padding:40px;
+      display:flex;
+      gap:50px;
+      align-items:center;
+      justify-content:space-between;
+      box-shadow:0 10px 40px rgba(0,0,0,0.5);
+      z-index:10;
+    }
+
+    .left{
+      flex:1;
+      text-align:center;
+    }
+
+    .left img{
+      width:320px;
+      max-width:100%;
+      border-radius:25px;
+      animation:float 3s ease-in-out infinite;
+    }
+
+    @keyframes float{
+      0%{transform:translateY(0);}
+      50%{transform:translateY(-10px);}
+      100%{transform:translateY(0);}
+    }
+
+    .right{
+      flex:1.2;
+    }
+
+    .title{
+      font-size:60px;
+      font-weight:700;
+      margin-bottom:15px;
+      text-transform:uppercase;
+      letter-spacing:2px;
+    }
+
+    .description{
+      font-size:20px;
+      line-height:1.8;
+      color:#dddddd;
+      margin-bottom:30px;
+    }
+
+    .sudoku-board{
+      display:grid;
+      grid-template-columns:repeat(9,55px);
+      grid-template-rows:repeat(9,55px);
+      gap:3px;
+      justify-content:center;
+      margin-bottom:25px;
+    }
+
+    .sudoku-board input{
+      width:55px;
+      height:55px;
+      text-align:center;
+      font-size:22px;
+      border:none;
+      outline:none;
+      border-radius:8px;
+      background:white;
+      color:#333;
+      font-weight:600;
+    }
+
+    .sudoku-board input:nth-child(3n){
+      border-right:3px solid #0072ff;
+    }
+
+    .buttons{
+      display:flex;
+      gap:15px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      padding:14px 28px;
+      border:none;
+      border-radius:12px;
+      font-size:17px;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+      color:white;
+      background:linear-gradient(to right,#00c6ff,#0072ff);
+    }
+
+    .btn:hover{
+      transform:scale(1.05);
+      opacity:0.9;
+    }
+
+    .clear-btn{
+      background:linear-gradient(to right,#ff416c,#ff4b2b);
+    }
+
+    @media(max-width:1000px){
+
+      body{
+        overflow:auto;
+      }
+
+      .container{
+        flex-direction:column;
+        text-align:center;
+      }
+
+      .title{
+        font-size:42px;
+      }
+
+      .description{
+        font-size:17px;
+      }
+
+      .sudoku-board{
+        grid-template-columns:repeat(9,40px);
+        grid-template-rows:repeat(9,40px);
+      }
+
+      .sudoku-board input{
+        width:40px;
+        height:40px;
+        font-size:18px;
+      }
+
+      .left img{
+        width:220px;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- Left Section -->
+    <div class="left">
+      <img src="https://cdn-icons-png.flaticon.com/512/4341/4341139.png" alt="Sudoku">
+    </div>
+
+    <!-- Right Section -->
+    <div class="right">
+
+      <h1 class="title">Task 03</h1>
+
+      <p class="description">
+        Create a program that solves Sudoku puzzles automatically.
+        Enter the Sudoku puzzle numbers below and click the solve button
+        to fill the missing numbers using a backtracking algorithm.
+      </p>
+
+      <!-- Sudoku Grid -->
+      <div class="sudoku-board" id="board"></div>
+
+      <!-- Buttons -->
+      <div class="buttons">
+        <button class="btn" onclick="solveSudoku()">Solve Sudoku</button>
+        <button class="btn clear-btn" onclick="clearBoard()">Clear Board</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    const board = document.getElementById("board");
+
+    // Create 9x9 Sudoku Grid
+    for(let i = 0; i < 81; i++){
+
+      const input = document.createElement("input");
+
+      input.setAttribute("maxlength","1");
+
+      input.addEventListener("input", () => {
+
+        if(input.value < 1 || input.value > 9){
+          input.value = "";
+        }
+
+      });
+
+      board.appendChild(input);
+    }
+
+    // Get Board Values
+    function getBoard(){
+
+      const inputs = document.querySelectorAll(".sudoku-board input");
+
+      let grid = [];
+
+      for(let i = 0; i < 9; i++){
+
+        let row = [];
+
+        for(let j = 0; j < 9; j++){
+
+          let value = inputs[i * 9 + j].value;
+
+          row.push(value === "" ? 0 : parseInt(value));
+
+        }
+
+        grid.push(row);
+      }
+
+      return grid;
+    }
+
+    // Display Solved Board
+    function displayBoard(grid){
+
+      const inputs = document.querySelectorAll(".sudoku-board input");
+
+      for(let i = 0; i < 9; i++){
+
+        for(let j = 0; j < 9; j++){
+
+          inputs[i * 9 + j].value = grid[i][j];
+
+        }
+
+      }
+
+    }
+
+    // Check if Number is Safe
+    function isSafe(grid,row,col,num){
+
+      for(let x = 0; x < 9; x++){
+
+        if(grid[row][x] === num || grid[x][col] === num){
+          return false;
+        }
+
+      }
+
+      let startRow = row - row % 3;
+      let startCol = col - col % 3;
+
+      for(let i = 0; i < 3; i++){
+
+        for(let j = 0; j < 3; j++){
+
+          if(grid[i + startRow][j + startCol] === num){
+            return false;
+          }
+
+        }
+
+      }
+
+      return true;
+    }
+
+    // Sudoku Solver using Backtracking
+    function solve(grid){
+
+      for(let row = 0; row < 9; row++){
+
+        for(let col = 0; col < 9; col++){
+
+          if(grid[row][col] === 0){
+
+            for(let num = 1; num <= 9; num++){
+
+              if(isSafe(grid,row,col,num)){
+
+                grid[row][col] = num;
+
+                if(solve(grid)){
+                  return true;
+                }
+
+                grid[row][col] = 0;
+
+              }
+
+            }
+
+            return false;
+
+          }
+
+        }
+
+      }
+
+      return true;
+    }
+
+    // Solve Button
+    function solveSudoku(){
+
+      let grid = getBoard();
+
+      if(solve(grid)){
+
+        displayBoard(grid);
+
+        alert("Sudoku Solved Successfully!");
+
+      }
+      else{
+
+        alert("No Solution Exists!");
+
+      }
+
+    }
+
+    // Clear Board
+    function clearBoard(){
+
+      const inputs = document.querySelectorAll(".sudoku-board input");
+
+      inputs.forEach(input => {
+
+        input.value = "";
+
+      });
+
+    }
+
+  </script>
+
+</body>
+</html>

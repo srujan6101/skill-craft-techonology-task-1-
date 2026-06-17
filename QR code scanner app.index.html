@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>SkillCraft Technology | QR Code Scanner & Generator</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Instascan for QR scanning (lightweight) + QR Code generation library -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e8eef4 0%, #dce3ec 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 1.5rem;
+            color: #1a2e3f;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(26, 46, 63, 0.12);
+            backdrop-filter: blur(4px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #2c6a5e;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #1f4e6e, #2b7a62);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .sub {
+            color: #5a7b97;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        /* main grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 1.8rem;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            background: #fafcfd;
+            border-bottom: 2px solid #eef2f8;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            color: #2c5a78;
+        }
+
+        .card-header i {
+            font-size: 1.3rem;
+            color: #2b7a62;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* scanner area */
+        .scanner-container {
+            background: #0f172a;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        #reader {
+            width: 100%;
+            background: #0f172a;
+        }
+
+        .scan-overlay {
+            text-align: center;
+            margin-top: 0.8rem;
+            font-size: 0.8rem;
+            color: #5f7f9c;
+        }
+
+        .result-area {
+            background: #f0f4f9;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            margin-top: 1rem;
+            word-break: break-all;
+        }
+
+        .result-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #2b7a62;
+        }
+
+        .result-text {
+            font-family: monospace;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+            color: #1f3b4c;
+        }
+
+        /* generator area */
+        .qr-input {
+            width: 100%;
+            padding: 0.9rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 1.2rem;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            margin-bottom: 1rem;
+            resize: vertical;
+        }
+
+        .qr-input:focus {
+            outline: none;
+            border-color: #2b7a62;
+        }
+
+        .qr-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f8fbfe;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        #qrCodeCanvas {
+            background: white;
+            padding: 0.8rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            max-width: 180px;
+        }
+
+        .btn {
+            background: linear-gradient(100deg, #2b7a62, #1e5e47);
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            background: #c25d3a;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #2b7a62;
+            color: #2b7a62;
+        }
+
+        .flex-buttons {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            color: #7e9bb5;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+        .status-badge {
+            display: inline-block;
+            background: #e8f0ef;
+            padding: 0.2rem 0.6rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <div class="badge">
+            <i class="fas fa-qrcode"></i> SkillCraft Technology · QR Toolkit
+        </div>
+        <h1>QR Code Scanner & Generator</h1>
+        <div class="sub">Scan QR codes using your camera · Create custom QR codes instantly</div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- LEFT: QR SCANNER -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-camera"></i>
+                <span>QR Scanner <span style="font-size:0.7rem; font-weight:normal;">(Camera)</span></span>
+            </div>
+            <div class="card-body">
+                <div id="scannerContainer">
+                    <div id="qr-reader" style="width:100%;"></div>
+                    <div class="scan-overlay">
+                        <i class="fas fa-video"></i> Position QR code in frame
+                    </div>
+                </div>
+                <div class="result-area" id="scanResultArea">
+                    <div class="result-label"><i class="fas fa-info-circle"></i> Last Scanned Result</div>
+                    <div class="result-text" id="scannedText">— No scan yet —</div>
+                </div>
+                <div class="flex-buttons">
+                    <button id="startScannerBtn" class="btn"><i class="fas fa-play"></i> Start Camera</button>
+                    <button id="stopScannerBtn" class="btn btn-outline"><i class="fas fa-stop"></i> Stop Camera</button>
+                </div>
+                <div class="status-badge" id="scannerStatus" style="margin-top:0.5rem; display:inline-block;">⚪ Scanner idle</div>
+            </div>
+        </div>
+
+        <!-- RIGHT: QR GENERATOR -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-plus-circle"></i>
+                <span>QR Code Generator</span>
+            </div>
+            <div class="card-body">
+                <textarea id="qrTextInput" class="qr-input" rows="3" placeholder="Enter text, URL, or any data to encode...&#10;Example: https://skillcraft.com or Hello World!"></textarea>
+                <div class="qr-preview">
+                    <canvas id="qrCodeCanvas" width="180" height="180"></canvas>
+                    <div style="margin-top: 0.5rem; font-size:0.7rem; color:#5f7f9c;">Live preview</div>
+                </div>
+                <div class="flex-buttons">
+                    <button id="generateQRBtn" class="btn"><i class="fas fa-qrcode"></i> Generate QR Code</button>
+                    <button id="downloadQRBtn" class="btn btn-secondary"><i class="fas fa-download"></i> Download PNG</button>
+                </div>
+                <div class="insight-text" style="font-size:0.7rem; margin-top:1rem; background:#f0f4f9; padding:0.5rem; border-radius:1rem;">
+                    <i class="fas fa-lightbulb"></i> Generate QR codes for URLs, text, contact info, Wi-Fi, etc. Click download to save.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Scans History (optional) -->
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-history"></i>
+            <span>Recent Scan History</span>
+        </div>
+        <div class="card-body">
+            <div id="scanHistoryList" style="max-height: 150px; overflow-y: auto;">
+                <div style="color:#8aaec0; padding:0.5rem; text-align:center;">No scans yet. Start camera and scan a QR code.</div>
+            </div>
+            <button id="clearHistoryBtn" class="btn-outline" style="margin-top:0.5rem; padding:0.3rem 1rem; border-radius:2rem; border:1px solid #cbdde6; background:white;"><i class="fas fa-trash-alt"></i> Clear History</button>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-shield-alt"></i> Works locally · Camera access required for scanning · QR codes generated instantly
+    </footer>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    // --------------------------------------------------------------
+    // QR CODE SCANNER & GENERATOR APP
+    // Features: Camera QR scanning (html5-qrcode), QR generation using canvas
+    // --------------------------------------------------------------
+
+    // ---------- QR GENERATOR (using canvas API) ----------
+    const qrTextInput = document.getElementById('qrTextInput');
+    const qrCanvas = document.getElementById('qrCodeCanvas');
+    const generateBtn = document.getElementById('generateQRBtn');
+    const downloadBtn = document.getElementById('downloadQRBtn');
+    
+    // Simple QR code generation using browser's built-in canvas (no external libs)
+    // We'll implement a basic QR code generator using the QRCode.js library via CDN? 
+    // To avoid extra dependencies, we use a lightweight QR generation library (instascan doesn't generate)
+    // We'll include QRCode.js CDN for robust generation.
+    // Better to load a reliable QR library.
+    // Let's add QRCode.js from CDN dynamically
+    function loadQRCodeLibrary() {
+        return new Promise((resolve, reject) => {
+            if (window.QRCode) {
+                resolve(window.QRCode);
+                return;
+            }
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+            script.onload = () => resolve(window.QRCode);
+            script.onerror = () => reject(new Error('QR library failed'));
+            document.head.appendChild(script);
+        });
+    }
+
+    let qrCodeInstance = null;
+    let currentQRText = '';
+
+    function generateQRCode(text) {
+        if (!text || text.trim() === '') {
+            // show placeholder
+            const ctx = qrCanvas.getContext('2d');
+            ctx.fillStyle = '#f8fbfe';
+            ctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
+            ctx.fillStyle = '#8aaec0';
+            ctx.font = '12px Inter';
+            ctx.fillText('Enter text', 50, 90);
+            return;
+        }
+        // Use QRCode.js if available
+        if (typeof QRCode === 'undefined') {
+            console.warn('QRCode lib not ready');
+            return;
+        }
+        try {
+            // Clear previous canvas
+            const ctx = qrCanvas.getContext('2d');
+            ctx.clearRect(0, 0, qrCanvas.width, qrCanvas.height);
+            // Create a temporary div to generate QR
+            const tempDiv = document.createElement('div');
+            tempDiv.style.display = 'none';
+            document.body.appendChild(tempDiv);
+            new QRCode(tempDiv, {
+                text: text,
+                width: 180,
+                height: 180,
+                correctLevel: QRCode.CorrectLevel.M
+            });
+            const img = tempDiv.querySelector('img');
+            const canvasFromQR = tempDiv.querySelector('canvas');
+            if (canvasFromQR) {
+                const ctxDest = qrCanvas.getContext('2d');
+                ctxDest.drawImage(canvasFromQR, 0, 0, 180, 180);
+            } else if (img) {
+                const ctxDest = qrCanvas.getContext('2d');
+                ctxDest.drawImage(img, 0, 0, 180, 180);
+            }
+            document.body.removeChild(tempDiv);
+            currentQRText = text;
+        } catch (e) {
+            console.error(e);
+            const ctx = qrCanvas.getContext('2d');
+            ctx.fillStyle = '#ffe0d6';
+            ctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
+            ctx.fillStyle = '#c25d3a';
+            ctx.font = '10px Inter';
+            ctx.fillText('Error', 70, 90);
+        }
+    }
+
+    function downloadQR() {
+        if (!currentQRText || currentQRText.trim() === '') {
+            alert('Please generate a QR code first by entering text.');
+            return;
+        }
+        const link = document.createElement('a');
+        link.download = 'qrcode.png';
+        link.href = qrCanvas.toDataURL();
+        link.click();
+    }
+
+    generateBtn.addEventListener('click', () => {
+        const text = qrTextInput.value.trim();
+        if (text === '') {
+            alert('Please enter text or URL to generate QR code.');
+            return;
+        }
+        generateQRCode(text);
+    });
+
+    downloadBtn.addEventListener('click', downloadQR);
+    
+    // Auto-generate on input with debounce
+    let debounceTimer;
+    qrTextInput.addEventListener('input', (e) => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            if (qrTextInput.value.trim() !== '') {
+                generateQRCode(qrTextInput.value.trim());
+            } else {
+                generateQRCode('');
+            }
+        }, 400);
+    });
+
+    // ---------- QR SCANNER using Html5Qrcode ----------
+    let html5QrCode = null;
+    let isScanning = false;
+    const scannerStatusSpan = document.getElementById('scannerStatus');
+    const scannedTextSpan = document.getElementById('scannedText');
+    const scanHistoryDiv = document.getElementById('scanHistoryList');
+    let scanHistory = []; // store recent scans
+
+    function updateScannerStatus(text, isError = false) {
+        scannerStatusSpan.innerHTML = text;
+        scannerStatusSpan.style.background = isError ? '#ffe0d6' : '#e8f0ef';
+    }
+
+    function addToHistory(decodedText) {
+        // avoid duplicate consecutive same scans
+        if (scanHistory.length > 0 && scanHistory[0] === decodedText) return;
+        scanHistory.unshift(decodedText);
+        if (scanHistory.length > 8) scanHistory.pop();
+        renderHistory();
+        scannedTextSpan.innerText = decodedText;
+        // Optionally show toast effect
+        const resultArea = document.getElementById('scanResultArea');
+        resultArea.style.backgroundColor = '#e0f2ef';
+        setTimeout(() => resultArea.style.backgroundColor = '', 400);
+    }
+
+    function renderHistory() {
+        if (scanHistory.length === 0) {
+            scanHistoryDiv.innerHTML = '<div style="color:#8aaec0; padding:0.5rem; text-align:center;">No scans yet. Start camera and scan a QR code.</div>';
+            return;
+        }
+        let html = '';
+        scanHistory.forEach((item, idx) => {
+            const shortText = item.length > 50 ? item.slice(0, 47) + '...' : item;
+            html += `<div style="padding:0.5rem 0; border-bottom:1px solid #eef2f7; font-size:0.75rem; display:flex; justify-content:space-between;">
+                        <span><i class="fas fa-qrcode"></i> ${escapeHtml(shortText)}</span>
+                        <button class="copy-history-btn" data-text="${escapeAttr(item)}" style="background:none; border:none; color:#2b7a62; cursor:pointer;"><i class="fas fa-copy"></i></button>
+                    </div>`;
+        });
+        scanHistoryDiv.innerHTML = html;
+        // attach copy listeners
+        document.querySelectorAll('.copy-history-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const text = btn.getAttribute('data-text');
+                navigator.clipboard.writeText(text);
+                alert('Copied to clipboard!');
+            });
+        });
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    function escapeAttr(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function startScanner() {
+        if (isScanning) {
+            updateScannerStatus('⚠️ Scanner already running');
+            return;
+        }
+        if (html5QrCode === null) {
+            html5QrCode = new Html5Qrcode("qr-reader");
+        }
+        try {
+            updateScannerStatus('📷 Requesting camera...');
+            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+            await html5QrCode.start(
+                { facingMode: "environment" }, // back camera
+                config,
+                (decodedText, decodedResult) => {
+                    // on success
+                    addToHistory(decodedText);
+                    updateScannerStatus('✅ QR detected!');
+                    setTimeout(() => updateScannerStatus('🔍 Scanning...'), 1500);
+                },
+                (errorMessage) => {
+                    // ignore errors, just keep scanning
+                    // console.debug(errorMessage);
+                }
+            );
+            isScanning = true;
+            updateScannerStatus('🔍 Scanning for QR codes...');
+        } catch (err) {
+            console.error(err);
+            updateScannerStatus('❌ Camera error: ' + err.message, true);
+            isScanning = false;
+        }
+    }
+
+    async function stopScanner() {
+        if (html5QrCode && isScanning) {
+            try {
+                await html5QrCode.stop();
+                isScanning = false;
+                updateScannerStatus('⏹️ Scanner stopped');
+            } catch (err) {
+                console.warn(err);
+            }
+        } else {
+            updateScannerStatus('⚪ No active scanner');
+        }
+    }
+
+    document.getElementById('startScannerBtn').addEventListener('click', startScanner);
+    document.getElementById('stopScannerBtn').addEventListener('click', stopScanner);
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        scanHistory = [];
+        renderHistory();
+        scannedTextSpan.innerText = '— No scan yet —';
+    });
+
+    // initial QR code generation demo
+    window.addEventListener('load', async () => {
+        // load QR library
+        await loadQRCodeLibrary();
+        // set default example
+        qrTextInput.value = 'https://skillcraft.tech';
+        generateQRCode('https://skillcraft.tech');
+        // render empty history
+        renderHistory();
+        updateScannerStatus('⚡ Ready. Click "Start Camera" to scan.');
+    });
+
+    // copy scanned text button (on result area)
+    const copyScannedBtn = document.createElement('button');
+    copyScannedBtn.innerHTML = '<i class="fas fa-copy"></i> Copy';
+    copyScannedBtn.className = 'btn-outline';
+    copyScannedBtn.style.padding = '0.2rem 0.8rem';
+    copyScannedBtn.style.fontSize = '0.7rem';
+    copyScannedBtn.style.marginTop = '0.5rem';
+    copyScannedBtn.style.borderRadius = '2rem';
+    document.getElementById('scanResultArea').appendChild(copyScannedBtn);
+    copyScannedBtn.addEventListener('click', () => {
+        const currentText = document.getElementById('scannedText').innerText;
+        if (currentText && currentText !== '— No scan yet —') {
+            navigator.clipboard.writeText(currentText);
+            alert('Copied scanned text!');
+        } else {
+            alert('Nothing to copy');
+        }
+    });
+
+    // Fallback for any missing QRCode: ensure QRCode lib loaded
+    if (typeof QRCode === 'undefined') {
+        setTimeout(() => {
+            if (typeof QRCode !== 'undefined' && qrTextInput.value) generateQRCode(qrTextInput.value);
+        }, 800);
+    }
+
+    // Additional manual canvas drawing for fallback
+    function fallbackQRDraw(text) {
+        // already handled by qrcodejs
+    }
+</script>
+</body>
+</html>

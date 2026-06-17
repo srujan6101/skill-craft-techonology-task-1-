@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Number Guessing Game</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    body{
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+      overflow:hidden;
+      position:relative;
+      color:white;
+    }
+
+    /* Background Glow */
+    body::before,
+    body::after{
+      content:'';
+      position:absolute;
+      border-radius:50%;
+      filter:blur(50px);
+      opacity:0.5;
+    }
+
+    body::before{
+      width:250px;
+      height:250px;
+      background:#00f5d4;
+      top:-80px;
+      left:-80px;
+    }
+
+    body::after{
+      width:250px;
+      height:250px;
+      background:#4361ee;
+      bottom:-80px;
+      right:-80px;
+    }
+
+    .container{
+      width:950px;
+      max-width:95%;
+      background:rgba(255,255,255,0.08);
+      border:2px solid rgba(255,255,255,0.15);
+      backdrop-filter:blur(15px);
+      border-radius:25px;
+      padding:40px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:40px;
+      box-shadow:0 10px 35px rgba(0,0,0,0.5);
+      z-index:2;
+    }
+
+    .left{
+      flex:1;
+      text-align:center;
+    }
+
+    .left img{
+      width:320px;
+      max-width:100%;
+      animation:float 3s ease-in-out infinite;
+      border-radius:20px;
+    }
+
+    @keyframes float{
+      0%{transform:translateY(0px);}
+      50%{transform:translateY(-12px);}
+      100%{transform:translateY(0px);}
+    }
+
+    .right{
+      flex:1;
+    }
+
+    .title{
+      font-size:55px;
+      font-weight:700;
+      margin-bottom:15px;
+      text-transform:uppercase;
+      letter-spacing:2px;
+    }
+
+    .description{
+      font-size:18px;
+      line-height:1.7;
+      color:#dddddd;
+      margin-bottom:30px;
+    }
+
+    .input-box{
+      margin-bottom:20px;
+    }
+
+    .input-box label{
+      display:block;
+      margin-bottom:8px;
+      font-size:17px;
+    }
+
+    .input-box input{
+      width:100%;
+      padding:15px;
+      border:none;
+      outline:none;
+      border-radius:12px;
+      font-size:17px;
+      background:white;
+      color:#333;
+    }
+
+    .btn{
+      width:100%;
+      padding:15px;
+      border:none;
+      border-radius:12px;
+      background:linear-gradient(to right,#00c6ff,#0072ff);
+      color:white;
+      font-size:18px;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .btn:hover{
+      transform:scale(1.03);
+      opacity:0.9;
+    }
+
+    .result{
+      margin-top:25px;
+      background:rgba(255,255,255,0.1);
+      padding:18px;
+      border-radius:12px;
+      min-height:70px;
+      font-size:20px;
+      text-align:center;
+      line-height:1.6;
+    }
+
+    .attempts{
+      margin-top:15px;
+      text-align:center;
+      color:#bbbbbb;
+      font-size:16px;
+    }
+
+    @media(max-width:768px){
+
+      body{
+        height:auto;
+        padding:30px 0;
+      }
+
+      .container{
+        flex-direction:column;
+        text-align:center;
+      }
+
+      .title{
+        font-size:40px;
+      }
+
+      .left img{
+        width:230px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- Left Section -->
+    <div class="left">
+      <img src="https://cdn-icons-png.flaticon.com/512/3408/3408595.png" alt="Guess Game">
+    </div>
+
+    <!-- Right Section -->
+    <div class="right">
+
+      <h1 class="title">Task 02</h1>
+
+      <p class="description">
+        Build a program that generates a random number and challenges the user
+        to guess it. The program compares the guess with the generated number
+        and gives hints until the correct answer is found.
+      </p>
+
+      <div class="input-box">
+        <label>Enter Your Guess (1 - 100)</label>
+        <input type="number" id="guessInput" placeholder="Type your guess here">
+      </div>
+
+      <button class="btn" onclick="checkGuess()">
+        Check Guess
+      </button>
+
+      <div class="result" id="result">
+        Start guessing the number!
+      </div>
+
+      <div class="attempts" id="attempts">
+        Attempts: 0
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    // Random number between 1 and 100
+    let randomNumber = Math.floor(Math.random() * 100) + 1;
+    let attempts = 0;
+
+    function checkGuess(){
+
+      let guess = Number(document.getElementById("guessInput").value);
+      let result = document.getElementById("result");
+      let attemptsText = document.getElementById("attempts");
+
+      if(guess < 1 || guess > 100 || isNaN(guess)){
+        result.innerHTML = "⚠ Please enter a valid number between 1 and 100.";
+        return;
+      }
+
+      attempts++;
+
+      if(guess === randomNumber){
+
+        result.innerHTML = `
+          🎉 Correct! You guessed the number <b>${randomNumber}</b>.<br>
+          You won in <b>${attempts}</b> attempts!
+        `;
+
+      }
+      else if(guess > randomNumber){
+
+        result.innerHTML = "📉 Too High! Try a smaller number.";
+
+      }
+      else{
+
+        result.innerHTML = "📈 Too Low! Try a bigger number.";
+
+      }
+
+      attemptsText.innerHTML = `Attempts: ${attempts}`;
+    }
+
+  </script>
+
+</body>
+</html>

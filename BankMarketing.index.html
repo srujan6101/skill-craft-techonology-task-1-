@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SkillCraft Technology | Decision Tree Classifier - Bank Marketing Prediction</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8edf2 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 1.5rem;
+            color: #1a2e3f;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(26, 46, 63, 0.08);
+            padding: 0.4rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f6392;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #1a4d6b, #2b6e55);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .sub {
+            color: #5a7b97;
+            margin-top: 0.5rem;
+        }
+
+        /* main grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.12);
+            transition: transform 0.2s;
+            border: 1px solid #eef2f7;
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            background: #fafcfd;
+            border-bottom: 2px solid #eef2f7;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            color: #2c5a78;
+        }
+
+        .card-header i {
+            font-size: 1.4rem;
+            color: #2b6e55;
+        }
+
+        .card-body {
+            padding: 1.2rem 1.5rem;
+        }
+
+        /* form styles */
+        .form-row {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #5f7f9c;
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #cbdde6;
+            border-radius: 0.8rem;
+            font-family: 'Inter', monospace;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2b6e55;
+            box-shadow: 0 0 0 2px rgba(43, 110, 85, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(100deg, #236b55, #2b8b6e);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            background: #eef2f7;
+            color: #2c5a78;
+        }
+
+        .btn-danger {
+            background: #c97e5a;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.02);
+        }
+
+        /* dataset table */
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 1rem;
+            border: 1px solid #eef2f7;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+        }
+
+        th {
+            background: #f0f4f9;
+            padding: 0.6rem;
+            text-align: left;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 0.5rem 0.6rem;
+            border-bottom: 1px solid #e9edf2;
+        }
+
+        .prediction-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.7rem;
+        }
+
+        .pred-yes {
+            background: #c8e6df;
+            color: #1b6b53;
+        }
+
+        .pred-no {
+            background: #ffe0d6;
+            color: #b34e36;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-box {
+            background: #f8fbfe;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #236b55;
+        }
+
+        hr {
+            margin: 1rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #cbdde6, transparent);
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <div class="badge"><i class="fas fa-tree"></i> SkillCraft Technology · Machine Learning Studio</div>
+        <h1>Decision Tree Classifier</h1>
+        <div class="sub">Bank Marketing Dataset — Predict customer purchase (term deposit subscription)</div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Left: Prediction Form & Model Info -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-brain"></i> Real-Time Prediction</div>
+            <div class="card-body">
+                <div class="stats-grid">
+                    <div class="stat-box"><div class="stat-number" id="accuracySpan">—</div><div>Model Accuracy</div></div>
+                    <div class="stat-box"><div class="stat-number" id="datasetSizeSpan">0</div><div>Total Records</div></div>
+                    <div class="stat-box"><div class="stat-number" id="purchaseRateSpan">—</div><div>Avg Purchase %</div></div>
+                </div>
+                <form id="predictionForm">
+                    <div class="form-row">
+                        <div class="form-group"><label>Age</label><input type="number" id="age" value="35" step="1"></div>
+                        <div class="form-group"><label>Job</label><select id="job"><option>management</option><option>technician</option><option>entrepreneur</option><option>blue-collar</option><option>retired</option><option>student</option></select></div>
+                        <div class="form-group"><label>Marital</label><select id="marital"><option>married</option><option>single</option><option>divorced</option></select></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Education</label><select id="education"><option>university.degree</option><option>high.school</option><option>basic.9y</option><option>professional.course</option></select></div>
+                        <div class="form-group"><label>Balance (€)</label><input type="number" id="balance" value="1500"></div>
+                        <div class="form-group"><label>Housing Loan</label><select id="housing"><option>no</option><option>yes</option></select></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Contact Duration (sec)</label><input type="number" id="duration" value="215"></div>
+                        <div class="form-group"><label>Previous Campaign</label><select id="poutcome"><option>nonexistent</option><option>success</option><option>failure</option></select></div>
+                    </div>
+                    <div class="form-row">
+                        <button type="button" class="btn" id="predictBtn"><i class="fas fa-chart-line"></i> Predict Purchase</button>
+                        <button type="button" class="btn btn-secondary" id="addRecordBtn"><i class="fas fa-plus"></i> Add New Record</button>
+                    </div>
+                </form>
+                <div id="predictionResult" style="margin-top: 1rem; padding: 1rem; background: #f0f7f4; border-radius: 1rem; text-align: center;">
+                    <i class="fas fa-chart-simple"></i> Click "Predict" to see decision tree output
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Dataset Manager + Decision Tree Rules -->
+        <div class="card">
+            <div class="card-header"><i class="fas fa-database"></i> Dataset Manager <span style="font-size:0.7rem; margin-left:auto;"><i class="fas fa-trash-alt"></i> Remove option available</span></div>
+            <div class="card-body">
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                    <button class="btn btn-secondary" id="resetDatasetBtn" style="padding: 0.4rem 1rem;"><i class="fas fa-undo-alt"></i> Reset Default</button>
+                    <button class="btn btn-danger" id="removeSelectedBtn" style="background:#c97e5a;"><i class="fas fa-trash"></i> Remove Selected</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="datasetTable">
+                        <thead id="tableHead">
+                            <tr><th><input type="checkbox" id="selectAllCheckbox"></th><th>Age</th><th>Job</th><th>Marital</th><th>Balance</th><th>Duration</th><th>Purchase</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 0.8rem; font-size: 0.7rem; color: #7e9bb5;"><i class="fas fa-info-circle"></i> Check rows → click "Remove Selected" to delete records. Decision tree retrains automatically.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Decision Tree Visualization & Rule Summary -->
+    <div class="card" style="margin-top: 0.5rem;">
+        <div class="card-header"><i class="fas fa-project-diagram"></i> Decision Tree Structure (Top Rules)</div>
+        <div class="card-body">
+            <div id="treeRulesContainer" style="background: #fafcfd; border-radius: 1rem; padding: 1rem; font-family: monospace; font-size: 0.8rem; line-height: 1.6;">
+                ⚙️ Decision tree trained on current dataset. Click "Predict" or modify dataset to update rules.
+            </div>
+            <div style="margin-top: 1rem; display: flex; justify-content: space-between; flex-wrap: wrap;">
+                <div><i class="fas fa-calendar-alt"></i> Last Training: <span id="lastTrainDate">—</span></div>
+                <div><i class="fas fa-chart-pie"></i> Feature importance: <span id="featureImpNote">Duration, Balance, Age, Housing</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- BANK MARKETING DATASET (initial realistic synthetic data based on UCI) ----------
+    let dataset = [
+        { age: 42, job: "management", marital: "married", education: "university.degree", balance: 2143, housing: "yes", duration: 267, poutcome: "nonexistent", purchase: "yes" },
+        { age: 28, job: "technician", marital: "single", education: "high.school", balance: 562, housing: "no", duration: 182, poutcome: "failure", purchase: "no" },
+        { age: 55, job: "retired", marital: "married", education: "basic.9y", balance: 3478, housing: "no", duration: 410, poutcome: "success", purchase: "yes" },
+        { age: 35, job: "blue-collar", marital: "married", education: "professional.course", balance: 1245, housing: "yes", duration: 98, poutcome: "nonexistent", purchase: "no" },
+        { age: 24, job: "student", marital: "single", education: "university.degree", balance: 332, housing: "no", duration: 310, poutcome: "nonexistent", purchase: "yes" },
+        { age: 48, job: "entrepreneur", marital: "divorced", education: "university.degree", balance: 5210, housing: "yes", duration: 175, poutcome: "failure", purchase: "no" },
+        { age: 31, job: "technician", marital: "married", education: "high.school", balance: 854, housing: "no", duration: 420, poutcome: "success", purchase: "yes" },
+        { age: 63, job: "retired", marital: "married", education: "basic.9y", balance: 1870, housing: "yes", duration: 62, poutcome: "nonexistent", purchase: "no" },
+        { age: 29, job: "management", marital: "single", education: "professional.course", balance: 998, housing: "no", duration: 238, poutcome: "nonexistent", purchase: "yes" },
+        { age: 45, job: "blue-collar", marital: "married", education: "high.school", balance: 2010, housing: "yes", duration: 105, poutcome: "failure", purchase: "no" },
+        { age: 37, job: "management", marital: "divorced", education: "university.degree", balance: 3450, housing: "no", duration: 390, poutcome: "success", purchase: "yes" },
+        { age: 52, job: "entrepreneur", marital: "married", education: "professional.course", balance: 6700, housing: "yes", duration: 88, poutcome: "nonexistent", purchase: "no" },
+        { age: 22, job: "student", marital: "single", education: "high.school", balance: 210, housing: "no", duration: 295, poutcome: "nonexistent", purchase: "yes" },
+        { age: 58, job: "retired", marital: "married", education: "university.degree", balance: 5000, housing: "no", duration: 310, poutcome: "success", purchase: "yes" },
+        { age: 33, job: "technician", marital: "single", education: "basic.9y", balance: 1340, housing: "yes", duration: 45, poutcome: "failure", purchase: "no" }
+    ];
+
+    // Decision tree model variables
+    let trainedTree = null;
+    let lastTrainTime = new Date();
+
+    // Helper: simple decision tree using ID3-like entropy on discrete & numeric thresholds (simplified but robust)
+    function buildDecisionTree(data, features, depth = 0, maxDepth = 4) {
+        const targets = data.map(d => d.purchase);
+        const uniqueTargets = [...new Set(targets)];
+        if (uniqueTargets.length === 1) return { prediction: uniqueTargets[0], leaf: true };
+        if (depth >= maxDepth || features.length === 0) {
+            const yesCount = targets.filter(t => t === "yes").length;
+            return { prediction: yesCount >= targets.length/2 ? "yes" : "no", leaf: true };
+        }
+        
+        let bestFeature = null, bestGain = -1, bestSplitVal = null, bestIsNumeric = false;
+        for (let feat of features) {
+            const values = data.map(d => d[feat]);
+            const isNumeric = feat === "age" || feat === "balance" || feat === "duration";
+            if (isNumeric) {
+                values.sort((a,b)=>a-b);
+                let candidates = [];
+                for(let i=0; i<values.length-1; i++) candidates.push((values[i]+values[i+1])/2);
+                for(let split of candidates.slice(0,10)) {
+                    let gain = infoGainNumeric(data, feat, split);
+                    if(gain > bestGain) { bestGain = gain; bestFeature = feat; bestSplitVal = split; bestIsNumeric = true; }
+                }
+            } else {
+                let gain = infoGainCategorical(data, feat);
+                if(gain > bestGain) { bestGain = gain; bestFeature = feat; bestIsNumeric = false; bestSplitVal = null; }
+            }
+        }
+        if(bestGain === -1 || bestGain < 0.01) {
+            const cnt = targets.filter(t=>t==="yes").length;
+            return { prediction: cnt >= targets.length/2 ? "yes" : "no", leaf: true };
+        }
+        let branches = {};
+        if(bestIsNumeric) {
+            let leftData = data.filter(d => d[bestFeature] <= bestSplitVal);
+            let rightData = data.filter(d => d[bestFeature] > bestSplitVal);
+            branches[`≤ ${bestSplitVal.toFixed(1)}`] = leftData.length ? buildDecisionTree(leftData, features, depth+1, maxDepth) : { prediction: "no", leaf: true };
+            branches[`> ${bestSplitVal.toFixed(1)}`] = rightData.length ? buildDecisionTree(rightData, features, depth+1, maxDepth) : { prediction: "no", leaf: true };
+        } else {
+            const uniqueVals = [...new Set(data.map(d=>d[bestFeature]))];
+            for(let val of uniqueVals) {
+                let subset = data.filter(d => d[bestFeature] === val);
+                branches[val] = subset.length ? buildDecisionTree(subset, features, depth+1, maxDepth) : { prediction: "no", leaf: true };
+            }
+        }
+        return { feature: bestFeature, isNumeric: bestIsNumeric, splitVal: bestSplitVal, branches, leaf: false };
+    }
+
+    function entropy(arr) {
+        const counts = { yes: 0, no: 0 };
+        arr.forEach(v => counts[v]++);
+        const total = arr.length;
+        let e = 0;
+        for(let k in counts) if(counts[k]>0) { let p=counts[k]/total; e -= p * Math.log2(p); }
+        return e;
+    }
+    function infoGainCategorical(data, feature) {
+        const totalEnt = entropy(data.map(d=>d.purchase));
+        const values = [...new Set(data.map(d=>d[feature]))];
+        let weighted = 0;
+        for(let val of values) {
+            let sub = data.filter(d=>d[feature]===val);
+            weighted += (sub.length/data.length) * entropy(sub.map(d=>d.purchase));
+        }
+        return totalEnt - weighted;
+    }
+    function infoGainNumeric(data, feature, split) {
+        const totalEnt = entropy(data.map(d=>d.purchase));
+        let left = data.filter(d => d[feature] <= split);
+        let right = data.filter(d => d[feature] > split);
+        let wEnt = (left.length/data.length)*entropy(left.map(d=>d.purchase)) + (right.length/data.length)*entropy(right.map(d=>d.purchase));
+        return totalEnt - wEnt;
+    }
+
+    function predict(tree, sample) {
+        if(tree.leaf) return tree.prediction;
+        if(tree.isNumeric) {
+            let val = sample[tree.feature];
+            let branchKey = val <= tree.splitVal ? `≤ ${tree.splitVal.toFixed(1)}` : `> ${tree.splitVal.toFixed(1)}`;
+            let branch = tree.branches[branchKey];
+            if(branch) return predict(branch, sample);
+            return "no";
+        } else {
+            let featureVal = sample[tree.feature];
+            let branch = tree.branches[featureVal];
+            if(branch) return predict(branch, sample);
+            return "no";
+        }
+    }
+
+    function trainModel() {
+        const features = ["age", "job", "marital", "balance", "housing", "duration"];
+        trainedTree = buildDecisionTree(dataset, features, 0, 5);
+        lastTrainTime = new Date();
+        document.getElementById("lastTrainDate").innerText = lastTrainTime.toLocaleString();
+        updateModelStats();
+        displayTreeRules(trainedTree);
+    }
+
+    function updateModelStats() {
+        let correct = 0;
+        for(let row of dataset) {
+            let pred = predict(trainedTree, row);
+            if(pred === row.purchase) correct++;
+        }
+        let acc = (correct/dataset.length*100).toFixed(1);
+        document.getElementById("accuracySpan").innerHTML = `${acc}%`;
+        document.getElementById("datasetSizeSpan").innerText = dataset.length;
+        let purchaseCount = dataset.filter(r=>r.purchase==="yes").length;
+        document.getElementById("purchaseRateSpan").innerHTML = ((purchaseCount/dataset.length)*100).toFixed(1)+"%";
+    }
+
+    function displayTreeRules(node, prefix="") {
+        if(node.leaf) { 
+            let txt = `<span style="color:#2b6e55;">→ Predict: ${node.prediction === "yes" ? "✅ Purchase" : "❌ No Purchase"}</span>`;
+            return txt;
+        }
+        let html = "";
+        if(node.isNumeric) {
+            for(let [branchKey, child] of Object.entries(node.branches)) {
+                html += `<div style="margin-left: 16px;"><i class="fas fa-arrow-right"></i> <strong>${node.feature} ${branchKey}</strong><br>${displayTreeRules(child, prefix+"  ")}</div>`;
+            }
+        } else {
+            for(let [val, child] of Object.entries(node.branches)) {
+                html += `<div style="margin-left: 16px;"><i class="fas fa-arrow-right"></i> <strong>${node.feature} = ${val}</strong><br>${displayTreeRules(child, prefix+"  ")}</div>`;
+            }
+        }
+        return `<div><strong>🔍 Split on: ${node.feature}</strong> ${node.isNumeric ? `(threshold ${node.splitVal?.toFixed(1)})` : ""}</div>${html}`;
+    }
+
+    function refreshTable() {
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+        dataset.forEach((row, idx) => {
+            let tr = document.createElement("tr");
+            tr.setAttribute("data-idx", idx);
+            tr.innerHTML = `
+                <td><input type="checkbox" class="rowCheckbox" data-idx="${idx}"></td>
+                <td>${row.age}</td><td>${row.job}</td><td>${row.marital}</td>
+                <td>€${row.balance}</td><td>${row.duration}</td>
+                <td><span class="prediction-badge ${row.purchase === 'yes' ? 'pred-yes' : 'pred-no'}">${row.purchase === 'yes' ? '✔️ Yes' : '❌ No'}</span></td>
+                <td><button class="btn-secondary" style="padding: 0.2rem 0.6rem; font-size:0.7rem;" onclick="removeRow(${idx})"><i class="fas fa-trash"></i></button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+        attachSelectAllEvents();
+        trainModel(); // retrain after any dataset change
+    }
+
+    window.removeRow = function(idx) {
+        dataset = dataset.filter((_, i) => i !== idx);
+        refreshTable();
+    };
+
+    function attachSelectAllEvents() {
+        const selectAll = document.getElementById("selectAllCheckbox");
+        if(selectAll) {
+            selectAll.onclick = function() {
+                document.querySelectorAll(".rowCheckbox").forEach(cb => cb.checked = selectAll.checked);
+            };
+        }
+    }
+
+    document.getElementById("removeSelectedBtn").onclick = function() {
+        const checkboxes = document.querySelectorAll(".rowCheckbox:checked");
+        const indicesToRemove = Array.from(checkboxes).map(cb => parseInt(cb.getAttribute("data-idx"))).sort((a,b)=>b-a);
+        for(let idx of indicesToRemove) {
+            dataset = dataset.filter((_, i) => i !== idx);
+        }
+        refreshTable();
+    };
+
+    document.getElementById("resetDatasetBtn").onclick = function() {
+        dataset = [
+            { age: 42, job: "management", marital: "married", education: "university.degree", balance: 2143, housing: "yes", duration: 267, poutcome: "nonexistent", purchase: "yes" },
+            { age: 28, job: "technician", marital: "single", education: "high.school", balance: 562, housing: "no", duration: 182, poutcome: "failure", purchase: "no" },
+            { age: 55, job: "retired", marital: "married", education: "basic.9y", balance: 3478, housing: "no", duration: 410, poutcome: "success", purchase: "yes" },
+            { age: 35, job: "blue-collar", marital: "married", education: "professional.course", balance: 1245, housing: "yes", duration: 98, poutcome: "nonexistent", purchase: "no" },
+            { age: 24, job: "student", marital: "single", education: "university.degree", balance: 332, housing: "no", duration: 310, poutcome: "nonexistent", purchase: "yes" },
+            { age: 48, job: "entrepreneur", marital: "divorced", education: "university.degree", balance: 5210, housing: "yes", duration: 175, poutcome: "failure", purchase: "no" },
+            { age: 31, job: "technician", marital: "married", education: "high.school", balance: 854, housing: "no", duration: 420, poutcome: "success", purchase: "yes" },
+            { age: 63, job: "retired", marital: "married", education: "basic.9y", balance: 1870, housing: "yes", duration: 62, poutcome: "nonexistent", purchase: "no" },
+            { age: 29, job: "management", marital: "single", education: "professional.course", balance: 998, housing: "no", duration: 238, poutcome: "nonexistent", purchase: "yes" },
+            { age: 45, job: "blue-collar", marital: "married", education: "high.school", balance: 2010, housing: "yes", duration: 105, poutcome: "failure", purchase: "no" },
+            { age: 37, job: "management", marital: "divorced", education: "university.degree", balance: 3450, housing: "no", duration: 390, poutcome: "success", purchase: "yes" },
+            { age: 52, job: "entrepreneur", marital: "married", education: "professional.course", balance: 6700, housing: "yes", duration: 88, poutcome: "nonexistent", purchase: "no" },
+            { age: 22, job: "student", marital: "single", education: "high.school", balance: 210, housing: "no", duration: 295, poutcome: "nonexistent", purchase: "yes" }
+        ];
+        refreshTable();
+    };
+
+    document.getElementById("addRecordBtn").onclick = function() {
+        const age = parseInt(document.getElementById("age").value);
+        const job = document.getElementById("job").value;
+        const marital = document.getElementById("marital").value;
+        const education = document.getElementById("education").value;
+        const balance = parseInt(document.getElementById("balance").value);
+        const housing = document.getElementById("housing").value;
+        const duration = parseInt(document.getElementById("duration").value);
+        const poutcome = document.getElementById("poutcome").value;
+        // simple heuristic to auto label (based on model prediction for new data we simulate purchase based on threshold: duration>200 & balance>1000  approx)
+        let autoPurchase = (duration > 220 && balance > 800) || (age < 30 && duration > 200) ? "yes" : "no";
+        if(confirm(`Add record: Age ${age}, ${job}, Balance €${balance}, Duration ${duration}s? Estimated purchase: ${autoPurchase.toUpperCase()}. Confirm?`)) {
+            dataset.push({ age, job, marital, education, balance, housing, duration, poutcome, purchase: autoPurchase });
+            refreshTable();
+        }
+    };
+
+    document.getElementById("predictBtn").onclick = function() {
+        const sample = {
+            age: parseInt(document.getElementById("age").value),
+            job: document.getElementById("job").value,
+            marital: document.getElementById("marital").value,
+            balance: parseInt(document.getElementById("balance").value),
+            housing: document.getElementById("housing").value,
+            duration: parseInt(document.getElementById("duration").value)
+        };
+        if(trainedTree) {
+            const pred = predict(trainedTree, sample);
+            const resultDiv = document.getElementById("predictionResult");
+            resultDiv.innerHTML = `<i class="fas fa-chart-line"></i> <strong>Decision Tree Prediction:</strong> Customer will <span style="font-size:1.2rem; font-weight:800; color:#2b6e55;">${pred === "yes" ? "✅ PURCHASE" : "❌ NOT PURCHASE"}</span> the product.<br><span style="font-size:0.7rem;">Based on ${dataset.length} training records | Last updated: ${lastTrainTime.toLocaleTimeString()}</span>`;
+            resultDiv.style.background = pred === "yes" ? "#e0f2ef" : "#fef0ea";
+        } else { resultDiv.innerHTML = "Model not ready."; }
+    };
+
+    function initialize() {
+        refreshTable();
+    }
+    initialize();
+</script>
+</body>
+</html>

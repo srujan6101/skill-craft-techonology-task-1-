@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SkillCraft Technology | Precision Stopwatch</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .container {
+            max-width: 650px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(4px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #94a3b8;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(125deg, #e2e8f0, #94a3b8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .sub {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        /* stopwatch card */
+        .stopwatch-card {
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 3rem;
+            padding: 2.2rem 1.8rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* timer display */
+        .timer-display {
+            background: #0f172a;
+            border-radius: 2rem;
+            padding: 2rem 1rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.3), 0 2px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .time-digits {
+            font-family: 'Monaco', 'Courier New', 'Inter', monospace;
+            font-weight: 800;
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 0.2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .time-unit {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.1rem;
+        }
+
+        .minutes, .seconds, .milliseconds {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f1f5f9, #cbd5e1);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .milliseconds {
+            font-size: 2.5rem;
+            color: #38bdf8;
+            background: linear-gradient(135deg, #7dd3fc, #38bdf8);
+            background-clip: text;
+            -webkit-background-clip: text;
+        }
+
+        .unit-label {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #64748b;
+            margin-left: 0.2rem;
+            margin-right: 0.5rem;
+        }
+
+        .separator {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #475569;
+            margin: 0 0.1rem;
+        }
+
+        /* controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.8rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 0.9rem 1.8rem;
+            border: none;
+            border-radius: 3rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-lap {
+            background: rgba(51, 65, 85, 0.8);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.05);
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+        }
+
+        /* lap section */
+        .lap-section {
+            margin-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 1.2rem;
+        }
+
+        .lap-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            color: #94a3b8;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .lap-list {
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 0.3rem;
+        }
+
+        .lap-item {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 1rem;
+            padding: 0.7rem 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            font-family: monospace;
+            font-size: 0.85rem;
+            border-left: 3px solid #38bdf8;
+        }
+
+        .lap-number {
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .lap-time {
+            color: #e2e8f0;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .empty-laps {
+            text-align: center;
+            color: #475569;
+            padding: 1rem;
+            font-size: 0.8rem;
+        }
+
+        .clear-laps {
+            background: none;
+            border: none;
+            color: #ef4444;
+            font-size: 0.7rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .clear-laps:hover {
+            opacity: 1;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            color: #475569;
+        }
+
+        @media (max-width: 500px) {
+            .stopwatch-card {
+                padding: 1.5rem;
+            }
+            .minutes, .seconds {
+                font-size: 2.5rem;
+            }
+            .milliseconds {
+                font-size: 1.8rem;
+            }
+            .separator {
+                font-size: 2rem;
+            }
+            .btn {
+                padding: 0.7rem 1.2rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* pulse animation for running state */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .timer-running .time-digits {
+            animation: pulse 1.2s infinite;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <div class="badge">
+            <i class="fas fa-stopwatch"></i> SkillCraft Technology
+        </div>
+        <h1>Precision Stopwatch</h1>
+        <div class="sub">Minutes : Seconds : Milliseconds — precise timing tool</div>
+    </div>
+
+    <div class="stopwatch-card" id="stopwatchCard">
+        <div class="timer-display">
+            <div class="time-digits">
+                <div class="time-unit">
+                    <span class="minutes" id="minutes">00</span>
+                    <span class="unit-label">m</span>
+                </div>
+                <span class="separator">:</span>
+                <div class="time-unit">
+                    <span class="seconds" id="seconds">00</span>
+                    <span class="unit-label">s</span>
+                </div>
+                <span class="separator">:</span>
+                <div class="time-unit">
+                    <span class="milliseconds" id="milliseconds">00</span>
+                    <span class="unit-label">ms</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-start" id="startBtn"><i class="fas fa-play"></i> Start</button>
+            <button class="btn btn-pause" id="pauseBtn"><i class="fas fa-pause"></i> Pause</button>
+            <button class="btn btn-reset" id="resetBtn"><i class="fas fa-undo-alt"></i> Reset</button>
+            <button class="btn btn-lap" id="lapBtn"><i class="fas fa-flag-checkered"></i> Lap</button>
+        </div>
+
+        <div class="lap-section">
+            <div class="lap-header">
+                <span><i class="fas fa-history"></i> Lap History</span>
+                <button class="clear-laps" id="clearLapsBtn"><i class="fas fa-trash-alt"></i> Clear All</button>
+            </div>
+            <div class="lap-list" id="lapList">
+                <div class="empty-laps"><i class="far fa-clock"></i> No laps recorded. Press "Lap" to track intervals.</div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-stopwatch"></i> Start, pause, reset & record laps | Accurate to 10ms
+    </footer>
+</div>
+
+<script>
+    // -----------------------------------------------
+    // STOPWATCH APP | Minutes | Seconds | Milliseconds
+    // Features: start, pause, reset, lap tracking
+    // -----------------------------------------------
+
+    class Stopwatch {
+        constructor() {
+            this.startTime = 0;      // timestamp when started/resumed (ms)
+            this.elapsedTime = 0;    // accumulated time when paused (ms)
+            this.running = false;
+            this.animationFrame = null;
+            this.lastUpdate = 0;
+            this.laps = [];           // store lap times in ms
+        }
+
+        // Get current formatted time as { minutes, seconds, milliseconds }
+        getCurrentTime() {
+            let totalMs = this.elapsedTime;
+            if (this.running && this.startTime) {
+                totalMs = this.elapsedTime + (Date.now() - this.startTime);
+            }
+            // clamp to 99 minutes max for UI (safe)
+            const minutes = Math.floor(totalMs / 60000);
+            const seconds = Math.floor((totalMs % 60000) / 1000);
+            const milliseconds = Math.floor((totalMs % 1000) / 10); // 10ms precision
+            return {
+                minutes: Math.min(99, minutes),
+                seconds: seconds,
+                milliseconds: milliseconds,
+                totalMs: totalMs
+            };
+        }
+
+        // Format number with leading zero
+        formatNumber(num, digits = 2) {
+            return num.toString().padStart(digits, '0');
+        }
+
+        // Update DOM display
+        updateDisplay() {
+            const time = this.getCurrentTime();
+            document.getElementById('minutes').innerText = this.formatNumber(time.minutes);
+            document.getElementById('seconds').innerText = this.formatNumber(time.seconds);
+            document.getElementById('milliseconds').innerText = this.formatNumber(time.milliseconds);
+        }
+
+        // Animation loop (smooth rendering)
+        startUpdater() {
+            if (this.animationFrame) cancelAnimationFrame(this.animationFrame);
+            const update = () => {
+                this.updateDisplay();
+                this.animationFrame = requestAnimationFrame(update);
+            };
+            this.animationFrame = requestAnimationFrame(update);
+        }
+
+        start() {
+            if (this.running) return;
+            this.startTime = Date.now();
+            this.running = true;
+            this.startUpdater();
+            this.setCardRunningState(true);
+        }
+
+        pause() {
+            if (!this.running) return;
+            // accumulate elapsed time
+            this.elapsedTime += Date.now() - this.startTime;
+            this.running = false;
+            if (this.animationFrame) cancelAnimationFrame(this.animationFrame);
+            this.animationFrame = null;
+            this.updateDisplay();
+            this.setCardRunningState(false);
+        }
+
+        reset() {
+            // stop running
+            if (this.running) {
+                this.running = false;
+                if (this.animationFrame) cancelAnimationFrame(this.animationFrame);
+                this.animationFrame = null;
+            }
+            this.elapsedTime = 0;
+            this.startTime = 0;
+            this.updateDisplay();
+            this.setCardRunningState(false);
+            // optionally clear laps? but reset does not clear laps by design (typical UX)
+            // we can optionally keep laps, but reset often clears laps? We'll keep for UX: clear laps on reset? No, reset only timer.
+            // According to standard stopwatch, reset sets timer to zero but laps remain. However we also provide clear laps button.
+        }
+
+        // Record lap based on current elapsed time
+        recordLap() {
+            const currentTotal = this.getCurrentTime().totalMs;
+            let lapTimeMs = 0;
+            if (this.laps.length === 0) {
+                lapTimeMs = currentTotal;
+            } else {
+                const lastLap = this.laps[this.laps.length - 1];
+                lapTimeMs = currentTotal - lastLap.totalMs;
+            }
+            const lapObj = {
+                id: Date.now() + Math.random(),
+                totalMs: currentTotal,
+                lapMs: lapTimeMs,
+                timestamp: new Date()
+            };
+            this.laps.push(lapObj);
+            this.renderLaps();
+        }
+
+        // Clear all laps
+        clearLaps() {
+            this.laps = [];
+            this.renderLaps();
+        }
+
+        // Render laps in UI
+        renderLaps() {
+            const lapContainer = document.getElementById('lapList');
+            if (this.laps.length === 0) {
+                lapContainer.innerHTML = '<div class="empty-laps"><i class="far fa-clock"></i> No laps recorded. Press "Lap" to track intervals.</div>';
+                return;
+            }
+
+            let html = '';
+            // display laps in reverse chronological order (newest on top)
+            [...this.laps].reverse().forEach((lap, idx) => {
+                const lapNumber = this.laps.length - idx;
+                const formattedLapTime = this.formatLapTime(lap.lapMs);
+                const formattedTotal = this.formatTotalTime(lap.totalMs);
+                html += `
+                    <div class="lap-item">
+                        <span class="lap-number">Lap ${lapNumber}</span>
+                        <span class="lap-time">${formattedLapTime} <span style="color:#64748b;">(total: ${formattedTotal})</span></span>
+                    </div>
+                `;
+            });
+            lapContainer.innerHTML = html;
+        }
+
+        formatLapTime(ms) {
+            const minutes = Math.floor(ms / 60000);
+            const seconds = Math.floor((ms % 60000) / 1000);
+            const milliseconds = Math.floor((ms % 1000) / 10);
+            return `${this.formatNumber(minutes)}:${this.formatNumber(seconds)}:${this.formatNumber(milliseconds)}`;
+        }
+
+        formatTotalTime(ms) {
+            const minutes = Math.floor(ms / 60000);
+            const seconds = Math.floor((ms % 60000) / 1000);
+            const milliseconds = Math.floor((ms % 1000) / 10);
+            return `${this.formatNumber(minutes)}:${this.formatNumber(seconds)}.${this.formatNumber(milliseconds)}`;
+        }
+
+        setCardRunningState(isRunning) {
+            const card = document.getElementById('stopwatchCard');
+            if (isRunning) {
+                card.classList.add('timer-running');
+            } else {
+                card.classList.remove('timer-running');
+            }
+        }
+
+        // optional: reset full state including laps if needed (soft reset)
+        fullReset() {
+            this.reset();
+            this.clearLaps();
+        }
+    }
+
+    // Initialize stopwatch
+    const stopwatch = new Stopwatch();
+
+    // DOM elements
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const lapBtn = document.getElementById('lapBtn');
+    const clearLapsBtn = document.getElementById('clearLapsBtn');
+
+    // Event listeners
+    startBtn.addEventListener('click', () => stopwatch.start());
+    pauseBtn.addEventListener('click', () => stopwatch.pause());
+    resetBtn.addEventListener('click', () => stopwatch.reset());
+    lapBtn.addEventListener('click', () => {
+        if (stopwatch.getCurrentTime().totalMs === 0 && stopwatch.laps.length === 0 && !stopwatch.running) {
+            // if timer at zero and not running, maybe just ignore lap or record zero lap? better to prevent zero lap spam
+            if (stopwatch.getCurrentTime().totalMs === 0) return;
+        }
+        stopwatch.recordLap();
+    });
+    clearLapsBtn.addEventListener('click', () => stopwatch.clearLaps());
+
+    // Prevent multiple laps when timer not started but has elapsed?
+    // initial display update
+    stopwatch.updateDisplay();
+
+    // Keyboard shortcuts for convenience (optional)
+    window.addEventListener('keydown', (e) => {
+        // spacebar: start/pause
+        if (e.code === 'Space') {
+            e.preventDefault();
+            if (stopwatch.running) stopwatch.pause();
+            else stopwatch.start();
+        }
+        // 'r' key: reset
+        if (e.code === 'KeyR') {
+            e.preventDefault();
+            stopwatch.reset();
+        }
+        // 'l' key: lap
+        if (e.code === 'KeyL') {
+            e.preventDefault();
+            if (stopwatch.getCurrentTime().totalMs === 0 && !stopwatch.running) return;
+            stopwatch.recordLap();
+        }
+        // 'c' key: clear laps
+        if (e.code === 'KeyC') {
+            e.preventDefault();
+            stopwatch.clearLaps();
+        }
+    });
+
+    // small tooltip for keyboard shortcuts
+    const tooltipDiv = document.createElement('div');
+    tooltipDiv.style.position = 'fixed';
+    tooltipDiv.style.bottom = '10px';
+    tooltipDiv.style.right = '10px';
+    tooltipDiv.style.background = '#1e293b';
+    tooltipDiv.style.color = '#94a3b8';
+    tooltipDiv.style.fontSize = '0.6rem';
+    tooltipDiv.style.padding = '0.3rem 0.7rem';
+    tooltipDiv.style.borderRadius = '20px';
+    tooltipDiv.style.fontFamily = 'monospace';
+    tooltipDiv.style.zIndex = '100';
+    tooltipDiv.innerHTML = '<i class="fas fa-keyboard"></i> Space: Start/Pause | R: Reset | L: Lap | C: Clear Laps';
+    document.body.appendChild(tooltipDiv);
+</script>
+</body>
+</html>

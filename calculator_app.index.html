@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SkillCraft Technology | Modern Calculator App</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e0e8f0 0%, #d0d9e2 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .calculator-container {
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Brand Header */
+        .brand {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(26, 46, 63, 0.15);
+            backdrop-filter: blur(4px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1f6392;
+            margin-bottom: 0.8rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1a3a4f;
+            letter-spacing: -0.5px;
+        }
+
+        /* Calculator Card */
+        .calculator-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(0px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 2px 5px rgba(0,0,0,0.05);
+            overflow: hidden;
+            padding: 1.8rem;
+            transition: transform 0.2s;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        /* Display Screen */
+        .display-screen {
+            background: #1a2a36;
+            border-radius: 1.8rem;
+            padding: 1.5rem 1.2rem;
+            margin-bottom: 1.8rem;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.2), 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        .expression {
+            color: #8aaec0;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-align: right;
+            min-height: 1.8rem;
+            word-break: break-all;
+            font-family: 'Monaco', 'Courier New', monospace;
+            letter-spacing: 0.3px;
+        }
+
+        .result {
+            color: #f0f4f8;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: right;
+            word-break: break-word;
+            margin-top: 0.5rem;
+            font-family: 'Inter', monospace;
+            line-height: 1.2;
+        }
+
+        /* Button Grid */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+        }
+
+        .btn {
+            background: #f0f4f9;
+            border: none;
+            padding: 1rem 0.5rem;
+            border-radius: 1.5rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            color: #1f3b4c;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .btn-number {
+            background: #ffffff;
+            font-weight: 700;
+            color: #1f4e6e;
+            font-size: 1.4rem;
+        }
+
+        .btn-operator {
+            background: #e8f0f7;
+            color: #c25d3a;
+            font-weight: 800;
+            font-size: 1.5rem;
+        }
+
+        .btn-equals {
+            background: linear-gradient(135deg, #c25d3a, #a84c2c);
+            color: white;
+            box-shadow: 0 4px 12px rgba(194, 93, 58, 0.3);
+        }
+
+        .btn-clear {
+            background: #ffe0d6;
+            color: #b34e36;
+            font-weight: 700;
+        }
+
+        .btn-del {
+            background: #e2e8f0;
+            color: #5a7b97;
+        }
+
+        .btn-zero {
+            grid-column: span 2;
+        }
+
+        /* Footer */
+        .footer-note {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            color: #6c8aa8;
+        }
+
+        @media (max-width: 480px) {
+            .calculator-card {
+                padding: 1.2rem;
+            }
+            .btn {
+                padding: 0.8rem 0.2rem;
+                font-size: 1.1rem;
+            }
+            .result {
+                font-size: 2rem;
+            }
+            .buttons-grid {
+                gap: 0.6rem;
+            }
+        }
+
+        /* animation */
+        @keyframes pop {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .result-update {
+            animation: pop 0.1s ease;
+        }
+    </style>
+</head>
+<body>
+<div class="calculator-container">
+    <div class="brand">
+        <div class="badge">
+            <i class="fas fa-calculator"></i> SkillCraft Technology
+        </div>
+        <h1>Neo Calculator</h1>
+    </div>
+
+    <div class="calculator-card">
+        <!-- Display Section -->
+        <div class="display-screen">
+            <div class="expression" id="expressionDisplay"></div>
+            <div class="result" id="resultDisplay">0</div>
+        </div>
+
+        <!-- Buttons Grid -->
+        <div class="buttons-grid">
+            <!-- Row 1 -->
+            <button class="btn btn-clear" id="clearBtn" aria-label="Clear All">AC</button>
+            <button class="btn btn-del" id="deleteBtn" aria-label="Delete Last"><i class="fas fa-backspace"></i></button>
+            <button class="btn btn-operator" data-op="%">%</button>
+            <button class="btn btn-operator" data-op="/">÷</button>
+
+            <!-- Row 2 -->
+            <button class="btn btn-number" data-num="7">7</button>
+            <button class="btn btn-number" data-num="8">8</button>
+            <button class="btn btn-number" data-num="9">9</button>
+            <button class="btn btn-operator" data-op="*">×</button>
+
+            <!-- Row 3 -->
+            <button class="btn btn-number" data-num="4">4</button>
+            <button class="btn btn-number" data-num="5">5</button>
+            <button class="btn btn-number" data-num="6">6</button>
+            <button class="btn btn-operator" data-op="-">−</button>
+
+            <!-- Row 4 -->
+            <button class="btn btn-number" data-num="1">1</button>
+            <button class="btn btn-number" data-num="2">2</button>
+            <button class="btn btn-number" data-num="3">3</button>
+            <button class="btn btn-operator" data-op="+">+</button>
+
+            <!-- Row 5 -->
+            <button class="btn btn-number btn-zero" data-num="0">0</button>
+            <button class="btn btn-number" data-num=".">.</button>
+            <button class="btn btn-equals" id="equalsBtn">=</button>
+        </div>
+
+        <div class="footer-note">
+            <i class="fas fa-chalkboard-user"></i> Basic arithmetic | Keyboard support enabled
+        </div>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // MODERN CALCULATOR APP - Basic Arithmetic Operations
+    // Features: addition, subtraction, multiplication, division, modulo, decimal, clear, delete
+    // Supports keyboard input & responsive design
+    // --------------------------------------------------------------
+    
+    class Calculator {
+        constructor() {
+            this.currentInput = '';      // current expression being built
+            this.previousInput = '';     // for storing last result
+            this.lastResult = null;
+            this.waitingForOperand = false;
+            this.expressionHistory = '';  // display friendly expression
+        }
+        
+        appendNumber(num) {
+            // Avoid multiple decimals in one number
+            const parts = this.currentInput.split(/[\+\-\*\/%]/);
+            const lastPart = parts[parts.length - 1];
+            if (num === '.' && lastPart.includes('.')) return;
+            
+            // If waiting for operand (after equals) start fresh
+            if (this.waitingForOperand) {
+                this.currentInput = '';
+                this.expressionHistory = '';
+                this.waitingForOperand = false;
+            }
+            
+            this.currentInput += num;
+            this.updateDisplay();
+        }
+        
+        appendOperator(op) {
+            if (this.currentInput === '' && this.lastResult !== null && !this.waitingForOperand) {
+                // Use last result as starting point for new operation
+                this.currentInput = this.lastResult.toString();
+                this.expressionHistory = this.lastResult.toString();
+            }
+            
+            if (this.currentInput === '') return;
+            
+            // Replace last operator if any
+            const lastChar = this.currentInput.slice(-1);
+            if (['+', '-', '*', '/', '%'].includes(lastChar)) {
+                this.currentInput = this.currentInput.slice(0, -1) + this.getOperatorSymbol(op);
+            } else {
+                this.currentInput += this.getOperatorSymbol(op);
+            }
+            this.updateDisplay();
+        }
+        
+        getOperatorSymbol(op) {
+            const map = { '+': '+', '-': '-', '*': '*', '/': '/', '%': '%' };
+            return map[op] || op;
+        }
+        
+        calculateResult() {
+            if (this.currentInput === '') {
+                if (this.lastResult !== null) {
+                    this.currentInput = this.lastResult.toString();
+                    this.updateDisplay();
+                }
+                return;
+            }
+            
+            // Sanitize expression: replace visual operators with JS operators
+            let expr = this.currentInput;
+            // replace ÷ with /, × with *
+            expr = expr.replace(/÷/g, '/').replace(/×/g, '*');
+            
+            // Handle trailing operator
+            if (['+', '-', '*', '/', '%'].includes(expr.slice(-1))) {
+                expr = expr.slice(0, -1);
+            }
+            
+            // Handle empty after trim
+            if (expr === '') {
+                this.currentInput = this.lastResult !== null ? this.lastResult.toString() : '0';
+                this.updateDisplay();
+                return;
+            }
+            
+            try {
+                // Use Function constructor for safe evaluation (only arithmetic)
+                // Note: This handles basic math safely because we sanitize input
+                // Validate expression: only digits, operators, decimal points, parentheses not needed
+                if (!/^[\d+\-*/.%]+$/.test(expr) && !/^[\d+\-*/.%\(\)]+$/.test(expr)) {
+                    throw new Error('Invalid expression');
+                }
+                // Additional safety: replace % for modulo handling
+                // JavaScript % works as remainder, but we want proper percentage calculation on last number
+                // For simplicity: evaluate with Function but ensure it's safe
+                let result;
+                // Handle percentage specially: e.g., 50+10% => 50 + (10% of 50) = 55
+                if (expr.includes('%')) {
+                    result = this.evaluatePercentage(expr);
+                } else {
+                    // Use Function for arithmetic safety
+                    result = Function('"use strict";return (' + expr + ')')();
+                }
+                
+                if (isNaN(result) || !isFinite(result)) {
+                    throw new Error('Math Error');
+                }
+                
+                // Round to reasonable decimal (max 8 decimals)
+                result = parseFloat(result.toFixed(8));
+                this.lastResult = result;
+                this.expressionHistory = this.currentInput;
+                this.currentInput = result.toString();
+                this.waitingForOperand = true;
+                this.updateDisplay(true);
+            } catch (error) {
+                this.currentInput = 'Error';
+                this.updateDisplay();
+                setTimeout(() => {
+                    this.clearAll();
+                }, 1000);
+            }
+        }
+        
+        evaluatePercentage(expr) {
+            // Advanced percentage handling: replace patterns like "50+10%" -> 50 + (10/100)*50
+            // We'll parse step by step (simplified but robust)
+            let match = expr.match(/([\d\.]+)([\+\-\*\/])([\d\.]+)%/);
+            if (match) {
+                let left = parseFloat(match[1]);
+                let operator = match[2];
+                let right = parseFloat(match[3]);
+                let percentValue = (right / 100) * left;
+                let newExpr = left + operator + percentValue;
+                return Function('"use strict";return (' + newExpr + ')')();
+            }
+            // fallback: replace % with /100
+            let cleanExpr = expr.replace(/(\d+)%/g, (_, num) => `(${num}/100)`);
+            return Function('"use strict";return (' + cleanExpr + ')')();
+        }
+        
+        clearAll() {
+            this.currentInput = '';
+            this.expressionHistory = '';
+            this.lastResult = null;
+            this.waitingForOperand = false;
+            this.updateDisplay();
+        }
+        
+        deleteLast() {
+            if (this.waitingForOperand) {
+                this.clearAll();
+                return;
+            }
+            this.currentInput = this.currentInput.slice(0, -1);
+            this.updateDisplay();
+        }
+        
+        updateDisplay(isResultMode = false) {
+            const exprElem = document.getElementById('expressionDisplay');
+            const resultElem = document.getElementById('resultDisplay');
+            
+            if (this.currentInput === '' && this.lastResult !== null && !isResultMode) {
+                resultElem.innerText = this.formatNumber(this.lastResult);
+                exprElem.innerText = this.expressionHistory || '';
+            } else if (this.currentInput === 'Error') {
+                resultElem.innerText = 'Error';
+                exprElem.innerText = 'Invalid Operation';
+            } else {
+                // Show current expression with formatted operators
+                let displayExpr = this.currentInput.replace(/\*/g, '×').replace(/\//g, '÷');
+                if (displayExpr === '') {
+                    exprElem.innerText = '';
+                    resultElem.innerText = this.lastResult !== null ? this.formatNumber(this.lastResult) : '0';
+                } else {
+                    exprElem.innerText = displayExpr;
+                    // Show evaluated interim? optional: live preview not needed, but show last number
+                    try {
+                        let evalExpr = this.currentInput.replace(/÷/g, '/').replace(/×/g, '*');
+                        if (!['+','-','*','/','%'].includes(evalExpr.slice(-1)) && evalExpr !== '') {
+                            let preview = Function('"use strict";return (' + evalExpr + ')')();
+                            if (!isNaN(preview) && isFinite(preview)) {
+                                resultElem.innerText = this.formatNumber(preview);
+                            } else {
+                                resultElem.innerText = this.formatNumberFromString(this.currentInput);
+                            }
+                        } else {
+                            resultElem.innerText = this.formatNumberFromString(this.currentInput);
+                        }
+                    } catch(e) {
+                        resultElem.innerText = this.formatNumberFromString(this.currentInput);
+                    }
+                }
+            }
+            // Add animation class
+            resultElem.classList.add('result-update');
+            setTimeout(() => resultElem.classList.remove('result-update'), 120);
+        }
+        
+        formatNumber(num) {
+            if (num === null || num === undefined) return '0';
+            if (typeof num === 'number') {
+                if (Number.isInteger(num)) return num.toString();
+                return parseFloat(num.toFixed(6)).toString();
+            }
+            return num;
+        }
+        
+        formatNumberFromString(str) {
+            const match = str.match(/(\d+\.?\d*)$/);
+            if (match) return match[0];
+            if (this.lastResult !== null) return this.formatNumber(this.lastResult);
+            return '0';
+        }
+        
+        handleKeyboard(key) {
+            const keyMap = {
+                '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
+                '5': '5', '6': '6', '7': '7', '8': '8', '9': '9',
+                '.': '.', '+': '+', '-': '-', '*': '*', '/': '/',
+                '%': '%', 'Enter': '=', '=': '=', 'Backspace': 'backspace',
+                'Delete': 'clear', 'Escape': 'clear'
+            };
+            
+            let action = keyMap[key];
+            if (!action) return;
+            
+            if (key >= '0' && key <= '9') {
+                this.appendNumber(key);
+            } else if (key === '.') {
+                this.appendNumber('.');
+            } else if (key === '+' || key === '-' || key === '*' || key === '/' || key === '%') {
+                let opMap = { '+': '+', '-': '-', '*': '*', '/': '/', '%': '%' };
+                this.appendOperator(opMap[key]);
+            } else if (key === 'Enter' || key === '=') {
+                this.calculateResult();
+            } else if (key === 'Backspace') {
+                this.deleteLast();
+            } else if (key === 'Delete' || key === 'clear') {
+                this.clearAll();
+            }
+        }
+    }
+    
+    // Initialize calculator
+    const calculator = new Calculator();
+    
+    // DOM Elements binding
+    const numberBtns = document.querySelectorAll('[data-num]');
+    const operatorBtns = document.querySelectorAll('[data-op]');
+    const equalsBtn = document.getElementById('equalsBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const deleteBtn = document.getElementById('deleteBtn');
+    
+    numberBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const num = btn.getAttribute('data-num');
+            calculator.appendNumber(num);
+        });
+    });
+    
+    operatorBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const op = btn.getAttribute('data-op');
+            calculator.appendOperator(op);
+        });
+    });
+    
+    equalsBtn.addEventListener('click', () => {
+        calculator.calculateResult();
+    });
+    
+    clearBtn.addEventListener('click', () => {
+        calculator.clearAll();
+    });
+    
+    deleteBtn.addEventListener('click', () => {
+        calculator.deleteLast();
+    });
+    
+    // Keyboard support
+    window.addEventListener('keydown', (e) => {
+        // Prevent default for calculator keys to avoid page refresh etc.
+        const controlKeys = ['0','1','2','3','4','5','6','7','8','9','.','+','-','*','/','%','Enter','Backspace','Delete','Escape','='];
+        if (controlKeys.includes(e.key)) {
+            e.preventDefault();
+            calculator.handleKeyboard(e.key);
+        }
+    });
+    
+    // Initial display update
+    calculator.updateDisplay();
+</script>
+</body>
+</html>
